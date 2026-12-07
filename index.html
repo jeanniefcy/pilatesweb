@@ -1,0 +1,3656 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pilates Studio Flow | A→B Reference Guide & Routine Builder</title>
+    <style>
+        /* =========================================================
+           1. STUDIO DESIGN TOKENS (MOBILE-FIRST, ZERO DEPENDENCIES)
+           ========================================================= */
+        :root {
+            --bg-alabaster: #FAF8F5;
+            --bg-oatmeal: #F3EFEA;
+            --bg-card: #FFFFFF;
+            --border-sand: #E6DFD5;
+            --sage: #5C7A67;
+            --sage-dark: #455D4E;
+            --sage-tint: #EBF1ED;
+            --terracotta: #E06A4E;
+            --terracotta-tint: #FDF1EE;
+            --blue-prop: #4A90E2;
+            --ink: #2C302E;
+            --ink-muted: #646966;
+            --shadow-card: 0 4px 18px rgba(44, 48, 46, 0.05);
+            --shadow-modal: 0 24px 60px rgba(26, 30, 28, 0.28);
+            --radius-lg: 18px;
+            --radius-md: 12px;
+            --radius-pill: 999px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "PingFang HK", "Microsoft JhengHei", sans-serif;
+            background-color: var(--bg-alabaster);
+            color: var(--ink);
+            line-height: 1.5;
+            min-height: 100vh;
+            padding-bottom: 92px;
+        }
+
+        @media (min-width: 1024px) {
+            body { padding-bottom: 36px; }
+        }
+
+        button {
+            font-family: inherit;
+            cursor: pointer;
+            border: none;
+            background: none;
+            color: inherit;
+            transition: transform 0.14s ease, background-color 0.18s ease, border-color 0.18s ease;
+        }
+
+        button:active {
+            transform: scale(0.97);
+        }
+
+        /* =========================================================
+           2. STICKY HEADER
+           ========================================================= */
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(250, 248, 245, 0.95);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-sand);
+        }
+
+        .header-inner {
+            max-width: 1380px;
+            margin: 0 auto;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-mark {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            background: var(--sage);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.05rem;
+            box-shadow: 0 3px 10px rgba(92, 122, 103, 0.28);
+            flex-shrink: 0;
+        }
+
+        .brand-en {
+            font-size: 1.08rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--ink);
+            line-height: 1.2;
+        }
+
+        .brand-zh {
+            font-size: 0.74rem;
+            color: var(--ink-muted);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .btn-pill-sm {
+            padding: 8px 12px;
+            border-radius: var(--radius-md);
+            background: var(--bg-card);
+            border: 1px solid var(--border-sand);
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--ink);
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            min-height: 38px;
+        }
+
+        .btn-pill-sm:hover {
+            background: var(--bg-oatmeal);
+            border-color: var(--sage);
+        }
+
+        .btn-smart {
+            background: var(--terracotta-tint);
+            border-color: #ECC3B8;
+            color: #A14029;
+        }
+
+        .btn-smart:hover {
+            background: #F9E3DD;
+        }
+
+        /* =========================================================
+           3. MAIN LAYOUT GRID
+           ========================================================= */
+        .main-layout {
+            max-width: 1380px;
+            margin: 0 auto;
+            padding: 18px 16px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        @media (min-width: 1024px) {
+            .main-layout {
+                grid-template-columns: 1.65fr 1fr;
+                padding: 24px;
+            }
+        }
+
+        /* =========================================================
+           4. FILTER BAR & SEARCH
+           ========================================================= */
+        .filter-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-sand);
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            box-shadow: var(--shadow-card);
+            margin-bottom: 18px;
+        }
+
+        .search-wrap {
+            position: relative;
+            margin-bottom: 14px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 11px 14px 11px 38px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-sand);
+            background: var(--bg-alabaster);
+            font-size: 0.9rem;
+            color: var(--ink);
+            outline: none;
+        }
+
+        .search-input:focus {
+            border-color: var(--sage);
+            background: #FFFFFF;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.9rem;
+            color: var(--ink-muted);
+            pointer-events: none;
+        }
+
+        .filter-section {
+            margin-bottom: 12px;
+        }
+
+        .filter-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .filter-label {
+            font-size: 0.74rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--ink-muted);
+            margin-bottom: 7px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .pill-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .filter-pill {
+            padding: 6px 12px;
+            border-radius: var(--radius-pill);
+            font-size: 0.78rem;
+            font-weight: 600;
+            background: var(--bg-oatmeal);
+            color: var(--ink);
+            border: 1px solid transparent;
+        }
+
+        .filter-pill:hover {
+            border-color: var(--sage);
+        }
+
+        .filter-pill.active {
+            background: var(--sage);
+            color: #FFFFFF;
+            box-shadow: 0 2px 6px rgba(92, 122, 103, 0.25);
+        }
+
+        .filter-pill.focus-pill.active {
+            background: var(--ink);
+            color: #FFFFFF;
+        }
+
+        .catalog-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+            gap: 8px;
+        }
+
+        .catalog-heading {
+            font-size: 1.02rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .badge-count {
+            background: var(--sage-tint);
+            color: var(--sage-dark);
+            padding: 2px 10px;
+            border-radius: var(--radius-pill);
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        /* =========================================================
+           5. EXERCISE CARDS & A -> B DIAGRAM STAGE
+           ========================================================= */
+        .exercise-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        @media (min-width: 640px) {
+            .exercise-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .ex-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-sand);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: var(--shadow-card);
+            transition: transform 0.18s ease, border-color 0.18s ease;
+        }
+
+        .ex-card:hover {
+            border-color: var(--sage);
+            transform: translateY(-2px);
+        }
+
+        .ex-stage {
+            background: #FFFFFF;
+            border-bottom: 1px solid var(--border-sand);
+            padding: 10px 12px 8px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .ex-stage-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            margin-bottom: 6px;
+        }
+
+        .tag-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+
+        .tag-prop {
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 6px;
+            background: var(--terracotta-tint);
+            color: #A14029;
+            border: 1px solid #F0CFC6;
+        }
+
+        .tag-focus {
+            font-size: 0.68rem;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 6px;
+            background: var(--bg-oatmeal);
+            color: var(--sage-dark);
+        }
+
+        .tag-inspect {
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: var(--sage-dark);
+            background: var(--sage-tint);
+            padding: 2px 8px;
+            border-radius: var(--radius-pill);
+            white-space: nowrap;
+        }
+
+        .diagram-box {
+            width: 100%;
+            height: 132px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #FAF9F7;
+            border-radius: 12px;
+            border: 1px solid #EFECE6;
+            overflow: hidden;
+        }
+
+        .diagram-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            background: #FFFFFF;
+        }
+
+        .ex-content {
+            padding: 14px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .ex-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        /* English Title First & Larger */
+        .title-en {
+            font-size: 1.08rem;
+            font-weight: 800;
+            color: var(--ink);
+            letter-spacing: -0.015em;
+            line-height: 1.24;
+        }
+
+        /* Chinese Subtitle Second & Smaller */
+        .title-zh {
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--ink-muted);
+            margin-top: 2px;
+            line-height: 1.3;
+        }
+
+        .dur-chip {
+            font-size: 0.72rem;
+            font-weight: 700;
+            background: var(--bg-oatmeal);
+            color: var(--ink);
+            padding: 3px 8px;
+            border-radius: 8px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .breath-box {
+            background: var(--sage-tint);
+            border-radius: 10px;
+            padding: 8px 10px;
+            font-size: 0.75rem;
+            color: var(--ink);
+            line-height: 1.42;
+        }
+
+        .breath-box strong {
+            color: var(--sage-dark);
+        }
+
+        .breath-zh {
+            display: block;
+            color: #46544B;
+            font-size: 0.72rem;
+            margin-top: 2px;
+        }
+
+        .cue-preview {
+            font-size: 0.76rem;
+            color: var(--ink-muted);
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .ex-actions {
+            padding: 10px 14px;
+            border-top: 1px solid var(--border-sand);
+            background: #FCFBF9;
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-detail {
+            flex: 1;
+            padding: 9px 10px;
+            border-radius: 10px;
+            background: var(--bg-oatmeal);
+            border: 1px solid var(--border-sand);
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--ink);
+            text-align: center;
+        }
+
+        .btn-detail:hover {
+            background: #E8E1D6;
+            border-color: var(--sage);
+        }
+
+        .btn-add {
+            flex: 1.15;
+            padding: 9px 12px;
+            border-radius: 10px;
+            background: var(--sage);
+            color: #FFFFFF;
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-align: center;
+            box-shadow: 0 2px 6px rgba(92, 122, 103, 0.22);
+        }
+
+        .btn-add:hover {
+            background: var(--sage-dark);
+        }
+
+        .btn-add.added {
+            background: var(--sage-tint);
+            color: var(--sage-dark);
+            border: 1px solid #B6C6BC;
+            box-shadow: none;
+        }
+
+        /* =========================================================
+           6. RIGHT PANEL: ROUTINE BUILDER & PROP CHECKLIST
+           ========================================================= */
+        .routine-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border-sand);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-card);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        @media (min-width: 1024px) {
+            .routine-panel {
+                position: sticky;
+                top: 76px;
+                max-height: calc(100vh - 96px);
+            }
+        }
+
+        .routine-top {
+            padding: 16px;
+            background: var(--bg-oatmeal);
+            border-bottom: 1px solid var(--border-sand);
+        }
+
+        .routine-title-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .routine-heading-en {
+            font-size: 1.02rem;
+            font-weight: 800;
+        }
+
+        .routine-heading-zh {
+            font-size: 0.74rem;
+            color: var(--ink-muted);
+        }
+
+        .btn-text-danger {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--ink-muted);
+            text-decoration: underline;
+            padding: 4px;
+        }
+
+        .btn-text-danger:hover {
+            color: #B9382C;
+        }
+
+        .stats-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .stat-pill {
+            background: #FFFFFF;
+            border: 1px solid var(--border-sand);
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 0.76rem;
+            font-weight: 600;
+        }
+
+        .checklist-card {
+            background: #FFFFFF;
+            border: 1px solid var(--border-sand);
+            border-radius: 10px;
+            padding: 8px 10px;
+        }
+
+        .checklist-label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--sage-dark);
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .prop-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        .prop-badge {
+            padding: 2px 8px;
+            border-radius: 6px;
+            background: var(--terracotta-tint);
+            color: #A14029;
+            font-weight: 700;
+            font-size: 0.72rem;
+        }
+
+        .prop-badge.mat {
+            background: var(--bg-oatmeal);
+            color: var(--ink);
+            font-weight: 600;
+        }
+
+        .preset-strip {
+            padding: 10px 16px;
+            background: var(--bg-alabaster);
+            border-bottom: 1px solid var(--border-sand);
+        }
+
+        .preset-strip-title {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--ink-muted);
+            margin-bottom: 6px;
+            display: block;
+        }
+
+        .preset-scroll {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            padding-bottom: 2px;
+        }
+
+        .preset-btn {
+            padding: 6px 10px;
+            border-radius: 8px;
+            background: #FFFFFF;
+            border: 1px solid var(--border-sand);
+            font-size: 0.74rem;
+            font-weight: 700;
+            white-space: nowrap;
+            color: var(--ink);
+        }
+
+        .preset-btn:hover {
+            border-color: var(--sage);
+            background: var(--sage-tint);
+        }
+
+        .routine-items {
+            padding: 14px;
+            overflow-y: auto;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-height: 170px;
+        }
+
+        .empty-box {
+            text-align: center;
+            padding: 30px 16px;
+            color: var(--ink-muted);
+            font-size: 0.82rem;
+            border: 1px dashed var(--border-sand);
+            border-radius: var(--radius-md);
+            background: var(--bg-alabaster);
+        }
+
+        .r-card {
+            background: var(--bg-alabaster);
+            border: 1px solid var(--border-sand);
+            border-radius: var(--radius-md);
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .r-card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .r-card-left {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            min-width: 0;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .r-index {
+            width: 24px;
+            height: 24px;
+            border-radius: 7px;
+            background: var(--sage);
+            color: #fff;
+            font-size: 0.74rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .r-title-en {
+            font-size: 0.88rem;
+            font-weight: 800;
+            color: var(--ink);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .r-title-zh {
+            font-size: 0.72rem;
+            color: var(--ink-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .r-btns {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .mini-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 7px;
+            background: #FFFFFF;
+            border: 1px solid var(--border-sand);
+            font-size: 0.78rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .mini-btn:hover {
+            background: var(--bg-oatmeal);
+        }
+
+        .mini-btn.remove:hover {
+            background: #FDECEA;
+            color: #C0392B;
+            border-color: #E6B0AA;
+        }
+
+        .r-dur-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 6px;
+            border-top: 1px solid var(--border-sand);
+            font-size: 0.72rem;
+            color: var(--ink-muted);
+        }
+
+        .dur-options {
+            display: flex;
+            gap: 4px;
+        }
+
+        .dur-btn {
+            padding: 2px 7px;
+            border-radius: 6px;
+            background: #FFFFFF;
+            border: 1px solid var(--border-sand);
+            font-size: 0.7rem;
+            font-weight: 700;
+        }
+
+        .dur-btn.active {
+            background: var(--sage);
+            color: #FFFFFF;
+            border-color: var(--sage);
+        }
+
+        .routine-bottom {
+            padding: 14px 16px;
+            background: #FFFFFF;
+            border-top: 1px solid var(--border-sand);
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-save {
+            flex: 1;
+            padding: 11px 12px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--sage);
+            color: var(--sage-dark);
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+
+        .btn-save:hover {
+            background: var(--sage-tint);
+        }
+
+        .btn-primary {
+            flex: 1.5;
+            padding: 11px 16px;
+            border-radius: var(--radius-md);
+            background: var(--sage);
+            color: #FFFFFF;
+            font-size: 0.88rem;
+            font-weight: 700;
+            box-shadow: 0 4px 12px rgba(92, 122, 103, 0.28);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--sage-dark);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        /* Mobile Bottom Bar */
+        .mobile-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 90;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid var(--border-sand);
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.06);
+        }
+
+        @media (min-width: 1024px) {
+            .mobile-bar { display: none; }
+        }
+
+        /* =========================================================
+           7. BULLETPROOF MODALS & 44x44px CLOSE BUTTONS
+           ========================================================= */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: rgba(26, 30, 28, 0.65);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+            overflow-y: auto;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-dialog {
+            background: var(--bg-alabaster);
+            border: 1px solid var(--border-sand);
+            border-radius: 22px;
+            width: 100%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--shadow-modal);
+            position: relative;
+            z-index: 10000;
+            animation: popIn 0.2s ease-out;
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.96) translateY(8px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .modal-head {
+            padding: 14px 16px 14px 20px;
+            background: #FFFFFF;
+            border-bottom: 1px solid var(--border-sand);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .modal-title-en {
+            font-size: 1.28rem;
+            font-weight: 800;
+            color: var(--ink);
+            line-height: 1.22;
+            letter-spacing: -0.015em;
+        }
+
+        .modal-title-zh {
+            font-size: 0.86rem;
+            font-weight: 500;
+            color: var(--ink-muted);
+            margin-top: 2px;
+        }
+
+        /* 44x44px Bulletproof Close Button */
+        .modal-close-btn {
+            width: 44px;
+            height: 44px;
+            min-width: 44px;
+            min-height: 44px;
+            border-radius: 50%;
+            background: var(--bg-oatmeal);
+            border: 1px solid var(--border-sand);
+            color: var(--ink);
+            font-size: 1.15rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            pointer-events: auto;
+            position: relative;
+            z-index: 10005;
+            flex-shrink: 0;
+        }
+
+        .modal-close-btn:hover {
+            background: #E2DBD0;
+        }
+
+        .modal-body {
+            padding: 18px 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .modal-foot {
+            padding: 14px 20px;
+            background: #FFFFFF;
+            border-top: 1px solid var(--border-sand);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .detail-stage {
+            background: #FFFFFF;
+            border: 1px solid var(--border-sand);
+            border-radius: 16px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .detail-diagram-wrap {
+            width: 100%;
+            height: 205px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #FAF9F7;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .detail-diagram-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            background: #FFFFFF;
+        }
+
+        .photo-upload-bar {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .ctrl-chip {
+            padding: 6px 14px;
+            border-radius: var(--radius-pill);
+            background: var(--bg-oatmeal);
+            border: 1px solid var(--border-sand);
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: var(--ink);
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+        }
+
+        .ctrl-chip:hover {
+            border-color: var(--sage);
+            background: var(--sage-tint);
+        }
+
+        .info-card {
+            background: #FFFFFF;
+            border: 1px solid var(--border-sand);
+            border-radius: 14px;
+            padding: 12px 14px;
+        }
+
+        .info-card-label {
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: var(--sage-dark);
+            margin-bottom: 8px;
+        }
+
+        .steps-ol {
+            padding-left: 18px;
+            font-size: 0.85rem;
+            color: var(--ink);
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .step-zh {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--ink-muted);
+            margin-top: 2px;
+        }
+
+        .caution-card {
+            background: #FDF4F1;
+            border: 1px solid #EED3C9;
+            border-radius: 14px;
+            padding: 12px 14px;
+            font-size: 0.83rem;
+            color: #7D3B26;
+        }
+
+        /* =========================================================
+           8. FULLSCREEN WORKOUT PLAYER
+           ========================================================= */
+        .player-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 10050;
+            background: var(--bg-alabaster);
+            display: none;
+            flex-direction: column;
+        }
+
+        .player-screen.open {
+            display: flex;
+        }
+
+        .player-head {
+            padding: 12px 16px;
+            background: #FFFFFF;
+            border-bottom: 1px solid var(--border-sand);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .progress-bar-bg {
+            height: 5px;
+            background: var(--bg-oatmeal);
+            width: 100%;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: var(--sage);
+            transition: width 0.35s ease;
+        }
+
+        .player-body {
+            flex: 1;
+            max-width: 680px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 16px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .player-title-en {
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: var(--ink);
+            letter-spacing: -0.02em;
+            line-height: 1.2;
+        }
+
+        .player-title-zh {
+            font-size: 0.92rem;
+            color: var(--ink-muted);
+            font-weight: 500;
+            margin-top: 2px;
+            margin-bottom: 10px;
+        }
+
+        .timer-panel {
+            background: #FFFFFF;
+            border: 1px solid var(--border-sand);
+            border-radius: 20px;
+            padding: 16px;
+            text-align: center;
+            box-shadow: var(--shadow-card);
+        }
+
+        .timer-readout {
+            font-size: 3.1rem;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            color: var(--ink);
+            line-height: 1.1;
+            margin: 6px 0 12px;
+        }
+
+        .player-controls {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            top: 72px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 12000;
+            background: var(--ink);
+            color: #FFFFFF;
+            padding: 10px 18px;
+            border-radius: var(--radius-pill);
+            font-size: 0.82rem;
+            font-weight: 700;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.22s ease;
+            white-space: nowrap;
+        }
+
+        .toast.show {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Navigation Bar -->
+    <header class="app-header">
+        <div class="header-inner">
+            <div class="brand">
+                <div class="brand-mark">P</div>
+                <div>
+                    <div class="brand-en">Pilates Studio Flow</div>
+                    <div class="brand-zh">健身室無 Reformer 普拉提 A→B 圖解與配搭系統</div>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button type="button" class="btn-pill-sm btn-smart" id="btn-open-smart">✨ Smart Routine</button>
+                <button type="button" class="btn-pill-sm" id="btn-open-saved">📑 Saved & Presets</button>
+                <button type="button" class="btn-pill-sm" id="btn-open-history">📅 Workout Log</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="main-layout">
+        <!-- Left Column: Filters & 42 Illustrated Exercises -->
+        <section>
+            <div class="filter-card">
+                <div class="search-wrap">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="search-input" class="search-input" placeholder="Search English or Chinese name (e.g., Bridge, Ball, Roller, Swan...)">
+                </div>
+
+                <div class="filter-section">
+                    <div class="filter-label">
+                        <span>Gym Equipment Filter 健身室器材</span>
+                        <button type="button" id="btn-reset-filters" style="display:none; color:var(--sage-dark); text-decoration:underline; font-weight:700;">Reset All</button>
+                    </div>
+                    <div class="pill-row" id="equip-pills"></div>
+                </div>
+
+                <div class="filter-section">
+                    <div class="filter-label">
+                        <span>Category & Focus 訓練階段與部位</span>
+                    </div>
+                    <div class="pill-row" id="focus-pills"></div>
+                </div>
+            </div>
+
+            <div class="catalog-bar">
+                <div class="catalog-heading">
+                    <span>Exercise Library 動作庫</span>
+                    <span class="badge-count" id="exercise-count">42 Exercises</span>
+                </div>
+                <span style="font-size:0.74rem; color:var(--ink-muted);">Tap A→B card for bilingual guide & photo upload</span>
+            </div>
+
+            <div class="exercise-grid" id="exercise-grid"></div>
+        </section>
+
+        <!-- Right Column: Routine Builder & Gym Prop Checklist -->
+        <aside class="routine-panel" id="routine-panel">
+            <div class="routine-top">
+                <div class="routine-title-bar">
+                    <div>
+                        <div class="routine-heading-en">Today's Routine Flow</div>
+                        <div class="routine-heading-zh">今日自訂訓練組合</div>
+                    </div>
+                    <button type="button" class="btn-text-danger" id="btn-clear-routine">Clear All</button>
+                </div>
+
+                <div class="stats-row">
+                    <div class="stat-pill">Moves: <strong id="routine-count">0</strong></div>
+                    <div class="stat-pill">Est. Time: <strong id="routine-mins">0</strong> min</div>
+                </div>
+
+                <div class="checklist-card">
+                    <span class="checklist-label">🎒 Today's Gym Equipment Checklist 今日器材準備清單</span>
+                    <div class="prop-badges" id="prop-checklist-tags">
+                        <span class="prop-badge mat">Yoga Mat 瑜伽墊</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Preset Flows -->
+            <div class="preset-strip">
+                <span class="preset-strip-title">⚡ Quick-Load Studio Flows 預設課表：</span>
+                <div class="preset-scroll" id="preset-scroll"></div>
+            </div>
+
+            <!-- Selected Exercises List -->
+            <div class="routine-items" id="routine-items"></div>
+
+            <!-- Routine Actions -->
+            <div class="routine-bottom">
+                <button type="button" class="btn-save" id="btn-save-routine">💾 Save Flow</button>
+                <button type="button" class="btn-primary" id="btn-start-workout">▶ Start Workout</button>
+            </div>
+        </aside>
+    </main>
+
+    <!-- Mobile Sticky Bar -->
+    <div class="mobile-bar">
+        <button type="button" id="btn-mobile-scroll" style="text-align:left; flex:1;">
+            <div style="font-size:0.86rem; font-weight:800;"><span id="mobile-count">0</span> Moves · <span id="mobile-mins">0</span> min</div>
+            <div style="font-size:0.72rem; color:var(--sage-dark);">Tap to review routine & props ↑</div>
+        </button>
+        <button type="button" class="btn-primary" style="flex:0 0 auto; padding:10px 18px;" id="btn-mobile-start">▶ Start</button>
+    </div>
+
+    <!-- =========================================================
+         MODAL 1: EXERCISE DETAIL & A->B REFERENCE INSPECTOR
+         ========================================================= -->
+    <div class="modal-backdrop" id="detail-modal" data-close="detail-modal">
+        <div class="modal-dialog" role="dialog" aria-modal="true">
+            <div class="modal-head">
+                <div>
+                    <div class="modal-title-en" id="dm-en">Exercise English Name</div>
+                    <div class="modal-title-zh" id="dm-zh">動作中文名稱</div>
+                </div>
+                <button type="button" class="modal-close-btn" id="close-detail-btn" data-close="detail-modal" aria-label="Close Modal">✕</button>
+            </div>
+
+            <div class="modal-body">
+                <div class="detail-stage">
+                    <div class="detail-diagram-wrap" id="dm-diagram-holder"></div>
+                    <div class="photo-upload-bar">
+                        <label class="ctrl-chip">
+                            📷 Custom Photo / 上載參考圖
+                            <input type="file" id="dm-photo-input" accept="image/*" style="display:none;">
+                        </label>
+                        <button type="button" class="ctrl-chip" id="dm-reset-photo-btn" style="display:none;">↺ Reset to A→B Diagram</button>
+                    </div>
+                </div>
+
+                <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                    <span class="tag-prop" id="dm-prop">Pilates Ball</span>
+                    <span class="tag-focus" id="dm-focus">Glutes & Legs</span>
+                </div>
+
+                <div class="info-card" style="padding:10px 14px;">
+                    <div class="info-card-label" style="margin-bottom:4px;">🎯 Target Muscles 目標肌群</div>
+                    <div style="font-size:0.84rem; font-weight:700;" id="dm-muscles-en"></div>
+                    <div style="font-size:0.78rem; color:var(--ink-muted);" id="dm-muscles-zh"></div>
+                </div>
+
+                <div class="breath-box" style="font-size:0.84rem;">
+                    <strong>🌬️ Breathing Rhythm 呼吸節奏：</strong>
+                    <div id="dm-breath-en" style="margin-top:2px;"></div>
+                    <div id="dm-breath-zh" class="breath-zh" style="font-size:0.8rem;"></div>
+                </div>
+
+                <div class="info-card">
+                    <div class="info-card-label">✅ Step-by-Step Form Cues 動作步驟要點</div>
+                    <ol class="steps-ol" id="dm-steps"></ol>
+                </div>
+
+                <div class="caution-card">
+                    <strong>⚠️ Common Mistakes to Avoid 避免常見錯誤：</strong>
+                    <div id="dm-mistakes-en" style="margin-top:3px;"></div>
+                    <div id="dm-mistakes-zh" style="font-size:0.78rem; opacity:0.9; margin-top:2px;"></div>
+                </div>
+            </div>
+
+            <div class="modal-foot">
+                <span style="font-size:0.8rem; font-weight:700; color:var(--ink-muted);" id="dm-rep-info">60s / 10 reps</span>
+                <button type="button" class="btn-add" style="flex:0 0 auto; padding:10px 18px; font-size:0.85rem;" id="dm-add-btn">+ Add to Routine</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL 2: SMART ROUTINE GENERATOR
+         ========================================================= -->
+    <div class="modal-backdrop" id="smart-modal" data-close="smart-modal">
+        <div class="modal-dialog" role="dialog" aria-modal="true">
+            <div class="modal-head">
+                <div>
+                    <div class="modal-title-en">Smart Routine Builder</div>
+                    <div class="modal-title-zh">智能一鍵配搭健身室課表</div>
+                </div>
+                <button type="button" class="modal-close-btn" id="close-smart-btn" data-close="smart-modal" aria-label="Close Modal">✕</button>
+            </div>
+
+            <div class="modal-body">
+                <div>
+                    <div class="filter-label">1. Target Duration 訓練時長</div>
+                    <div class="pill-row" id="smart-dur-row">
+                        <button type="button" class="filter-pill" data-smart-dur="15">15 min (Express)</button>
+                        <button type="button" class="filter-pill active" data-smart-dur="30">30 min (Standard)</button>
+                        <button type="button" class="filter-pill" data-smart-dur="45">45 min (Full Sculpt)</button>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="filter-label">2. Training Focus 訓練重點</div>
+                    <div class="pill-row" id="smart-focus-row">
+                        <button type="button" class="filter-pill active" data-smart-focus="balanced">Full Body Flow 全身均衡</button>
+                        <button type="button" class="filter-pill" data-smart-focus="reformer">Reformer Simulation 器械模擬</button>
+                        <button type="button" class="filter-pill" data-smart-focus="core_glutes">Core & Glutes 核心臀腿</button>
+                        <button type="button" class="filter-pill" data-smart-focus="back_upper">Back & Posture 美背開肩</button>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="filter-label">3. Available Gym Props 勾選今日手邊器材</div>
+                    <div class="pill-row" id="smart-equip-row"></div>
+                </div>
+            </div>
+
+            <div class="modal-foot">
+                <button type="button" class="btn-pill-sm" data-close="smart-modal">Cancel</button>
+                <button type="button" class="btn-primary" id="btn-generate-smart">✨ Generate Routine</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL 3: SAVE CUSTOM ROUTINE DIALOG
+         ========================================================= -->
+    <div class="modal-backdrop" id="save-modal" data-close="save-modal">
+        <div class="modal-dialog" style="max-width:420px;" role="dialog" aria-modal="true">
+            <div class="modal-head">
+                <div>
+                    <div class="modal-title-en">Save Custom Routine</div>
+                    <div class="modal-title-zh">儲存今日訓練組合</div>
+                </div>
+                <button type="button" class="modal-close-btn" id="close-save-btn" data-close="save-modal" aria-label="Close Modal">✕</button>
+            </div>
+            <div class="modal-body">
+                <label style="font-size:0.82rem; font-weight:700;">Routine Name 組合名稱：</label>
+                <input type="text" id="save-name-input" class="search-input" style="padding-left:12px;" placeholder="e.g., Ball & Foam Roller Sculpt">
+            </div>
+            <div class="modal-foot">
+                <button type="button" class="btn-pill-sm" data-close="save-modal">Cancel</button>
+                <button type="button" class="btn-primary" id="btn-confirm-save">💾 Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL 4: SAVED & PRESET ROUTINES + JSON BACKUP
+         ========================================================= -->
+    <div class="modal-backdrop" id="saved-modal" data-close="saved-modal">
+        <div class="modal-dialog" role="dialog" aria-modal="true">
+            <div class="modal-head">
+                <div>
+                    <div class="modal-title-en">Saved & Preset Flows</div>
+                    <div class="modal-title-zh">已儲存菜單與精選課表</div>
+                </div>
+                <button type="button" class="modal-close-btn" id="close-saved-btn" data-close="saved-modal" aria-label="Close Modal">✕</button>
+            </div>
+            <div class="modal-body" id="saved-list-body"></div>
+            <div class="modal-foot" style="flex-wrap:wrap;">
+                <button type="button" class="btn-pill-sm" id="btn-export-json">⬇ Export Backup (.json)</button>
+                <label class="btn-pill-sm" style="cursor:pointer;">
+                    ⬆ Import Backup
+                    <input type="file" id="import-json-input" accept=".json" style="display:none;">
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL 5: WORKOUT HISTORY LOG
+         ========================================================= -->
+    <div class="modal-backdrop" id="history-modal" data-close="history-modal">
+        <div class="modal-dialog" role="dialog" aria-modal="true">
+            <div class="modal-head">
+                <div>
+                    <div class="modal-title-en">Workout History Log</div>
+                    <div class="modal-title-zh">個人普拉提訓練打卡記錄</div>
+                </div>
+                <button type="button" class="modal-close-btn" id="close-history-btn" data-close="history-modal" aria-label="Close Modal">✕</button>
+            </div>
+            <div class="modal-body" id="history-list-body"></div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         FULLSCREEN WORKOUT PLAYER
+         ========================================================= -->
+    <div class="player-screen" id="workout-player">
+        <div class="player-head">
+            <div style="display:flex; align-items:center; gap:8px;">
+                <span class="badge-count" id="pl-step">1 / 6</span>
+                <span class="tag-prop" id="pl-prop">Pilates Ball</span>
+            </div>
+            <button type="button" class="modal-close-btn" id="close-player-btn" aria-label="Exit Player">✕</button>
+        </div>
+        <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="pl-progress" style="width:16%;"></div>
+        </div>
+
+        <div class="player-body">
+            <div class="detail-stage">
+                <div class="detail-diagram-wrap" style="height:175px;" id="pl-diagram-holder"></div>
+            </div>
+
+            <div>
+                <div class="player-title-en" id="pl-en">Exercise Name</div>
+                <div class="player-title-zh" id="pl-zh">動作名稱</div>
+
+                <div class="breath-box" style="font-size:0.83rem; margin-bottom:8px;">
+                    <strong>🌬️ Breathing Rhythm 呼吸節奏：</strong>
+                    <div id="pl-breath-en" style="margin-top:2px;"></div>
+                    <div id="pl-breath-zh" class="breath-zh"></div>
+                </div>
+                <div class="info-card" style="font-size:0.82rem;">
+                    <strong>💡 Form Cue 動作要點：</strong>
+                    <div id="pl-cue-en" style="margin-top:2px;"></div>
+                    <div id="pl-cue-zh" style="color:var(--ink-muted); font-size:0.78rem; margin-top:2px;"></div>
+                </div>
+            </div>
+
+            <div class="timer-panel">
+                <div style="font-size:0.74rem; font-weight:700; color:var(--ink-muted);">REMAINING TIME 剩餘時間</div>
+                <div class="timer-readout" id="pl-timer">01:00</div>
+                <div class="player-controls">
+                    <button type="button" class="btn-pill-sm" id="pl-prev-btn">⏮ Prev</button>
+                    <button type="button" class="btn-pill-sm btn-smart" id="pl-pause-btn">⏸ Pause</button>
+                    <button type="button" class="btn-primary" style="flex:0 0 auto; padding:9px 18px;" id="pl-next-btn">✓ Done / Next</button>
+                </div>
+            </div>
+
+            <div style="background:var(--bg-oatmeal); padding:10px 14px; border-radius:12px; font-size:0.78rem; display:flex; justify-content:space-between; align-items:center;">
+                <span><strong>Up Next：</strong><span id="pl-next-label">Finish</span></span>
+                <span>→</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">Added to routine</div>
+
+    <script>
+        /* =========================================================
+           1. EQUIPMENT, CATEGORIES & 42 BILINGUAL EXERCISES
+           ========================================================= */
+        const EQUIPMENT_OPTIONS = [
+            { id: 'all', label: 'All Props (42)' },
+            { id: 'mat', label: 'Mat Only 純墊上' },
+            { id: 'roller', label: 'Foam Roller 滾筒' },
+            { id: 'ball', label: 'Pilates Ball 小球' },
+            { id: 'band', label: 'Resistance Band 橡筋繩' },
+            { id: 'dumbbell', label: 'Dumbbell 啞鈴' },
+            { id: 'block', label: 'Yoga Block 瑜伽磚' }
+        ];
+
+        const FOCUS_OPTIONS = [
+            { id: 'all', label: 'All Categories 全部' },
+            { id: 'warmup', label: 'Warm-up & Spine 熱身與脊椎' },
+            { id: 'core', label: 'Core & Abs 核心腹肌' },
+            { id: 'glutes', label: 'Glutes & Legs 臀腿塑形' },
+            { id: 'back', label: 'Back & Posture 美背體態' },
+            { id: 'upper', label: 'Upper Body 上肢肩帶' },
+            { id: 'cooldown', label: 'Stretch & Release 伸展放鬆' }
+        ];
+
+        const EXERCISES = [
+            // --- MAT ONLY (7) ---
+            {
+                id: 'mat-1', en: 'Lateral Breathing & Pelvic Imprint', zh: '普拉提橫向呼吸與骨盆印記',
+                equip: 'mat', equipLabel: 'Mat Only 純墊上', focus: 'warmup', focusLabel: 'Warm-up & Spine 熱身與脊椎',
+                pose: 'supine_imprint', dur: 45, reps: '8 slow breaths',
+                musclesEn: 'Diaphragm · Transverse Abdominis · Pelvic Floor',
+                musclesZh: '橫膈膜 · 腹橫肌 · 骨盆底肌',
+                breathEn: 'Inhale wide into lower ribs; exhale draw navel in & gently imprint lower back',
+                breathZh: '吸氣向兩側肋骨擴張；吐氣肚臍內收，腰椎輕柔貼向墊面',
+                steps: [
+                    { en: 'Lie supine with knees bent, feet hip-width apart, hands resting on lower ribs.', zh: '仰臥屈膝，雙腳與髖同寬踩穩，雙手輕放於下肋骨兩側。' },
+                    { en: 'Inhale through nose expanding ribs laterally without lifting shoulders.', zh: '鼻吸氣感受肋骨像手風琴般向左右橫向打開，保持肩膀放鬆下沉。' },
+                    { en: 'Exhale through pursed lips, engaging deep lower abs to tilt pelvis slightly into imprint.', zh: '噘嘴慢吐氣，啟動深層下腹肌令骨盆微向後傾，腰背平貼墊子。' }
+                ],
+                mistakesEn: 'Flaring upper ribs or shrugging shoulders toward ears during inhalation.',
+                mistakesZh: '吸氣時胸口過度上挺或聳肩，未能把呼吸帶入下肋骨。'
+            },
+            {
+                id: 'mat-2', en: 'The Hundred', zh: '經典百次拍擊熱身',
+                equip: 'mat', equipLabel: 'Mat Only 純墊上', focus: 'warmup', focusLabel: 'Warm-up & Spine 熱身與脊椎',
+                pose: 'supine_hundred', dur: 60, reps: '100 arm pumps',
+                musclesEn: 'Rectus Abdominis · Transverse Abdominis · Core Endurance',
+                musclesZh: '腹直肌 · 腹橫肌 · 核心耐力',
+                breathEn: 'Inhale for 5 arm pumps, exhale for 5 arm pumps (10 breath cycles)',
+                breathZh: '吸氣拍打雙臂 5 下，吐氣拍打 5 下（共 10 組呼吸循環）',
+                steps: [
+                    { en: 'Lie supine, lift legs to Tabletop (90°/90°) or extend to 45° diagonal.', zh: '仰臥將雙腿抬至桌面式（90°/90°）或向前伸直呈 45° 斜角。' },
+                    { en: 'Exhale to curl head, neck, and shoulder blades off mat; reach arms long beside hips.', zh: '吐氣捲起頭頸與肩胛骨離地，雙臂伸直懸空於臀側。' },
+                    { en: 'Pump arms vigorously up and down from shoulders in sync with 5-count breaths.', zh: '由肩關節發力上下小幅有力拍動雙臂，配合 5 拍吸、5 拍吐節奏。' }
+                ],
+                mistakesEn: 'Straining neck forward; rest head down on mat if neck fatigues while continuing arm pumps.',
+                mistakesZh: '過度用頸部前伸代償；若頸部痠痛可先將頭放回墊上繼續拍臂。'
+            },
+            {
+                id: 'mat-3', en: 'Spine Roll Up', zh: '脊椎逐節捲腹起身',
+                equip: 'mat', equipLabel: 'Mat Only 純墊上', focus: 'core', focusLabel: 'Core & Abs 核心腹肌',
+                pose: 'supine_rollup', dur: 60, reps: '8 controlled reps',
+                musclesEn: 'Rectus Abdominis · Spinal Articulation · Hip Flexors',
+                musclesZh: '腹直肌 · 脊椎逐節活動度 · 髖屈肌',
+                breathEn: 'Inhale arms to ceiling; exhale scoop abs & peel spine up vertebra by vertebra',
+                breathZh: '吸氣雙臂舉向天花板；吐氣收腹將脊椎逐節捲離墊面',
+                steps: [
+                    { en: 'Lie flat with legs together and flexed feet anchored firmly to the mat.', zh: '仰臥雙腿併攏伸直，腳跟蹬出、腳尖勾起緊貼墊面。' },
+                    { en: 'Inhale arms overhead to ceiling; exhale chin to chest and articulate spine into a C-curve.', zh: '吸氣雙臂舉高；吐氣下巴微收，腹肌內凹帶動脊椎逐節捲起成 C 型。' },
+                    { en: 'Reach forward over toes while keeping abs hollowed, then inhale & roll back down slowly.', zh: '雙手向前延伸越過腳尖並保持腹部內收，吸氣再逐節慢速躺回墊上。' }
+                ],
+                mistakesEn: 'Jerking arms for momentum or lifting heels off mat; bend knees slightly if hamstrings are tight.',
+                mistakesZh: '甩動手臂借力起身或腳跟離地；大腿後側過緊者可微屈膝進行。'
+            },
+            {
+                id: 'mat-4', en: 'Single Leg Stretch', zh: '單腿伸展核心交替',
+                equip: 'mat', equipLabel: 'Mat Only 純墊上', focus: 'core', focusLabel: 'Core & Abs 核心腹肌',
+                pose: 'supine_leg_switch', dur: 60, reps: '12 alternating pairs',
+                musclesEn: 'Upper & Lower Abdominals · Pelvic Stability',
+                musclesZh: '上下腹直肌 · 骨盆抗旋轉穩定',
+                breathEn: 'Exhale draw one knee in & extend opposite leg; inhale switch smoothly',
+                breathZh: '吐氣抱一側膝蓋向胸口並伸直對側腿；吸氣流暢換邊',
+                steps: [
+                    { en: 'Curl head and shoulder blades off mat, anchoring lower ribs down.', zh: '捲起頭與肩胛骨離地，下肋骨穩定貼緊墊子。' },
+                    { en: 'Hug right knee toward chest while extending left leg to 45° diagonal.', zh: '雙手輕扶右膝拉向胸口，同時左腿向前伸直呈 45°。' },
+                    { en: 'Switch legs with crisp control while keeping pelvis completely still on the mat.', zh: '吐氣流暢交替雙腿，過程中保持骨盆完全靜止不左右搖晃。' }
+                ],
+                mistakesEn: 'Rocking pelvis side-to-side or dropping chest height during leg transitions.',
+                mistakesZh: '換腿時骨盆左右晃動，或胸口高度隨呼吸往下掉。'
+            },
+            {
+                id: 'mat-5', en: 'Shoulder Bridge Articulation', zh: '肩橋逐節骨盆捲動',
+                equip: 'mat', equipLabel: 'Mat Only 純墊上', focus: 'glutes', focusLabel: 'Glutes & Legs 臀腿塑形',
+                pose: 'supine_bridge', dur: 60, reps: '10 slow bridges',
+                musclesEn: 'Gluteus Maximus · Hamstrings · Spinal Mobility',
+                musclesZh: '臀大肌 · 膕繩肌（大腿後側）· 脊椎靈活度',
+                breathEn: 'Inhale prepare; exhale peel pelvis & spine up; inhale hold; exhale roll down',
+                breathZh: '吸氣準備；吐氣捲動骨盆與脊椎逐節抬起；吸氣停留；吐氣逐節放回',
+                steps: [
+                    { en: 'Lie supine with knees bent, heels aligned under knees, arms pressing gently into mat.', zh: '仰臥屈膝，腳跟對齊膝蓋下方，雙臂自然放於體側輕壓墊面。' },
+                    { en: 'Exhale, tuck tailbone, and peel spine off mat one vertebra at a time until shoulders-hips-knees align.', zh: '吐氣微捲尾骨，將脊椎逐節剝離墊面直至肩、髖、膝呈一直線。' },
+                    { en: 'Inhale at top without flaring ribs; exhale melt chest and spine back down sequentially.', zh: '頂峰吸氣保持肋骨不外翻；吐氣由上背至尾骨逐節柔軟放回墊面。' }
+                ],
+                mistakesEn: 'Over-arching lower back at the top instead of engaging glutes and hamstrings.',
+                mistakesZh: '頂峰時過度挺腰推高肚子，而非由臀大肌與腿後側發力支撐。'
+            },
+            {
+                id: 'mat-6', en: 'Swan Prep Thoracic Extension', zh: '天鵝預備式胸椎伸展',
+                equip: 'mat', equipLabel: 'Mat Only 純墊上', focus: 'back', focusLabel: 'Back & Posture 美背體態',
+                pose: 'prone_swan', dur: 45, reps: '10 extensions',
+                musclesEn: 'Thoracic Extensors · Erector Spinae · Lower Trapezius',
+                musclesZh: '胸椎伸肌 · 豎脊肌 · 下斜方肌',
+                breathEn: 'Inhale glide shoulder blades down & lift chest; exhale lengthen back down',
+                breathZh: '吸氣肩胛骨下沉帶動胸口抬離墊面；吐氣拉長脊椎緩慢回落',
+                steps: [
+                    { en: 'Lie prone with legs hip-width apart, palms under shoulders, elbows tucked close to ribs.', zh: '俯臥雙腿與髖同寬伸直，雙掌置於肩下，手肘夾緊肋骨兩側。' },
+                    { en: 'Draw navel lightly off mat and press pubic bone down to protect lower back.', zh: '肚臍微收離地、恥骨輕壓墊面以穩定保護腰椎。' },
+                    { en: 'Inhale to slide nose forward and lift upper chest using back muscles; exhale lower slowly.', zh: '吸氣鼻尖向前延伸並用上背肌群帶動胸口抬起，吐氣有控制地放回。' }
+                ],
+                mistakesEn: 'Pushing hard into hands and crunching the lower lumbar spine.',
+                mistakesZh: '雙手過度用力推地導致腰椎受壓折疊。'
+            },
+            {
+                id: 'mat-7', en: 'Spine Stretch Forward', zh: '坐姿脊椎前伸延展',
+                equip: 'mat', equipLabel: 'Mat Only 純墊上', focus: 'cooldown', focusLabel: 'Stretch & Release 伸展放鬆',
+                pose: 'seated_stretch', dur: 45, reps: '6 deep stretches',
+                musclesEn: 'Erector Spinae · Hamstrings · Posterior Chain',
+                musclesZh: '豎脊肌 · 大腿後側肌群 · 背部筋膜鏈',
+                breathEn: 'Inhale sit tall; exhale nod chin & peel spine forward over imaginary beach ball',
+                breathZh: '吸氣坐骨紮根拉長脊椎；吐氣點頭收腹向前捲動延展',
+                steps: [
+                    { en: 'Sit tall on sit-bones with legs wider than hips and feet flexed (bend knees if needed).', zh: '坐骨垂直坐穩，雙腿打開略寬於髖部、腳尖勾起（緊繃者可微屈膝）。' },
+                    { en: 'Inhale arms parallel to floor; exhale nod chin and articulate upper & mid-back forward.', zh: '吸氣雙臂平舉；吐氣下巴微收，想像越過一顆大球般將上中背向前捲伸。' },
+                    { en: 'Keep lower belly hollowed back as fingers reach forward; inhale stack spine back up.', zh: '指尖前伸同時下腹向後內收抗衡，吸氣再逐節堆疊脊椎坐直。' }
+                ],
+                mistakesEn: 'Hinging flat-backed from hips instead of rounding through the thoracic spine.',
+                mistakesZh: '只從髖關節直背前傾，未能做出脊椎逐節向前捲動的弧度。'
+            },
+
+            // --- FOAM ROLLER (7) ---
+            {
+                id: 'roller-1', en: 'Foam Roller Supine Snow Angels', zh: '滾筒仰臥天使展臂開胸',
+                equip: 'roller', equipLabel: 'Foam Roller 滾筒', focus: 'warmup', focusLabel: 'Warm-up & Spine 熱身與脊椎',
+                pose: 'supine_roller_angels', dur: 60, reps: '8 slow circles',
+                musclesEn: 'Pectoralis Major/Minor · Rotator Cuff · Deep Core Balance',
+                musclesZh: '胸大肌與胸小肌 · 肩袖肌群 · 深層核心平衡',
+                breathEn: 'Inhale sweep arms overhead near floor; exhale knit ribs & return to sides',
+                breathZh: '吸氣雙臂貼近地面畫大圓舉過頭頂；吐氣收緊肋骨帶回體側',
+                steps: [
+                    { en: 'Lie lengthwise on Foam Roller supporting both head and tailbone; feet flat hip-width apart.', zh: '縱向躺於滾筒上，確保頭枕與尾骨皆有支撐，雙腳與髖同寬踩穩地面。' },
+                    { en: 'Keep lower ribs heavy against the roller to prevent lower back arching.', zh: '保持下肋骨沉向滾筒，避免手臂上舉時腰椎離筒拱起。' },
+                    { en: 'Inhale sweep palms-up arms wide overhead; exhale glide arms back down to hips.', zh: '吸氣掌心朝上貼近地面畫弧舉過頭頂；吐氣平順滑回臀側。' }
+                ],
+                mistakesEn: 'Letting lower ribs pop upward off the roller as arms reach overhead.',
+                mistakesZh: '雙臂舉過頭時肋骨外翻彈離滾筒。'
+            },
+            {
+                id: 'roller-2', en: 'Foam Roller Dead Bug Marching', zh: '滾筒死蟲式深層核心穩定',
+                equip: 'roller', equipLabel: 'Foam Roller 滾筒', focus: 'core', focusLabel: 'Core & Abs 核心腹肌',
+                pose: 'supine_roller_deadbug', dur: 60, reps: '10 alternating lifts',
+                musclesEn: 'Transverse Abdominis · Multifidus · Proprioception',
+                musclesZh: '腹橫肌 · 多裂肌 · 本體感覺平衡',
+                breathEn: 'Exhale engage core & float one leg to Tabletop; inhale lower with control',
+                breathZh: '吐氣收緊深層核心抬起單腿至桌面式；吸氣有控制地輕放回地面',
+                steps: [
+                    { en: 'Balance lengthwise on Foam Roller; fingertips lightly touch floor (or arms to ceiling for challenge).', zh: '縱向躺穩於滾筒上，指尖輕點地面輔助平衡（進階可雙手舉向天花板）。' },
+                    { en: 'Exhale, brace deep abs, and float right leg to Tabletop without letting the roller wobble.', zh: '吐氣收緊下腹，像羽毛般抬起右腿至桌面式，保持滾筒平穩不晃動。' },
+                    { en: 'Inhale lower right foot silently; exhale alternate to left leg.', zh: '吸氣輕聲放回右腳，吐氣換抬左腿交替進行。' }
+                ],
+                mistakesEn: 'Holding breath or gripping neck muscles instead of stabilizing from deep abdominals.',
+                mistakesZh: '憋氣或頸部過度用力抓緊，未能由深層核心維持滾筒中立。'
+            },
+            {
+                id: 'roller-3', en: 'Foam Roller Heel Bridge', zh: '滾筒腳跟骨盆捲動臀橋',
+                equip: 'roller', equipLabel: 'Foam Roller 滾筒', focus: 'glutes', focusLabel: 'Glutes & Legs 臀腿塑形',
+                pose: 'supine_roller_bridge', dur: 60, reps: '12 glute bridges',
+                musclesEn: 'Hamstrings · Gluteus Maximus · Pelvic Stabilizers',
+                musclesZh: '膕繩肌 · 臀大肌 · 骨盆穩定肌群',
+                breathEn: 'Exhale press heels straight down into roller & roll hips up; inhale pause; exhale lower',
+                breathZh: '吐氣腳跟垂直向下踩穩滾筒並捲起臀部；吸氣停留；吐氣逐節放回',
+                steps: [
+                    { en: 'Lie supine with knees bent and arches/heels centered on top of horizontal Foam Roller.', zh: '仰臥屈膝，將雙腳足弓與腳跟垂直踩穩於橫放的滾筒正上方。' },
+                    { en: 'Press heels vertically downward (not forward) to stop the roller from sliding away.', zh: '發力方向垂直向下壓入滾筒（切勿向前蹬），防止滾筒向前滑走。' },
+                    { en: 'Exhale articulate hips up to a straight shoulder-knee line; inhale hold; exhale roll down.', zh: '吐氣捲起臀部至肩膝直線，頂峰吸氣停留，吐氣逐節放回墊面。' }
+                ],
+                mistakesEn: 'Pushing roller forward with toes instead of pressing heels straight down.',
+                mistakesZh: '腳趾向前推蹬令滾筒滑走，失去大腿後側張力。'
+            },
+            {
+                id: 'roller-4', en: 'Foam Roller Thoracic Extension', zh: '滾筒胸椎後仰開胸伸展',
+                equip: 'roller', equipLabel: 'Foam Roller 滾筒', focus: 'back', focusLabel: 'Back & Posture 美背體態',
+                pose: 'supine_roller_thoracic', dur: 60, reps: '8 thoracic arcs',
+                musclesEn: 'Thoracic Spine Mobility · Anterior Chest Fascia',
+                musclesZh: '胸椎後伸活動度 · 胸前筋膜延展',
+                breathEn: 'Inhale arch upper back gently over roller; exhale draw ribs together to return',
+                breathZh: '吸氣上背順著滾筒弧度溫和後仰開胸；吐氣收肋帶回起始位',
+                steps: [
+                    { en: 'Place Foam Roller horizontally beneath shoulder blades; interlace hands behind head to support neck.', zh: '將滾筒橫放於肩胛骨下方，雙手十指交扣托住後腦勺支撐頸部。' },
+                    { en: 'Keep hips grounded on mat as an anchor; inhale drape upper back over the roller.', zh: '臀部沉穩貼地作為錨點，吸氣讓上背順著滾筒弧度溫和後仰打開胸口。' },
+                    { en: 'Exhale engage upper abs to curl chest back to start; shift roller 2cm to mobilize mid-back.', zh: '吐氣上腹發力將胸口帶回起始位，可微調滾筒上下 2cm 逐段放鬆中上背。' }
+                ],
+                mistakesEn: 'Lifting hips and rolling onto lower lumbar spine—keep roller strictly on ribcage.',
+                mistakesZh: '抬起臀部令滾筒壓到下腰椎；滾筒應始終停留在胸廓肩胛區域。'
+            },
+            {
+                id: 'roller-5', en: 'Foam Roller Plank Knee Tucks', zh: '滾筒平板屈膝收腹（Reformer模擬）',
+                equip: 'roller', equipLabel: 'Foam Roller 滾筒', focus: 'core', focusLabel: 'Core & Abs 核心腹肌',
+                pose: 'plank_roller_tuck', dur: 45, reps: '10 sliding tucks',
+                musclesEn: 'Lower Abdominals · Hip Flexors · Serratus Anterior',
+                musclesZh: '下腹直肌 · 髖屈肌 · 前鋸肌肩帶穩定',
+                breathEn: 'Exhale scoop lower abs to pull knees toward chest; inhale extend back to plank',
+                breathZh: '吐氣下腹內收帶動滾筒向前滾動、雙膝收向胸口；吸氣推回平板式',
+                steps: [
+                    { en: 'Assume high plank with hands under shoulders and shins/insteps resting on Foam Roller.', zh: '雙手撐於肩下進入高平板式，雙腿小腿前側與腳背置於滾筒上方。' },
+                    { en: 'Maintain a long, strong spine with shoulders pressed wide away from ears.', zh: '保持脊椎平直拉長，雙手推地令肩胛骨飽滿遠離耳朵。' },
+                    { en: 'Exhale tuck tailbone and draw knees forward toward chest as roller glides under shins; inhale extend.', zh: '吐氣微捲尾骨、下腹內收將雙膝拉向胸口（滾筒隨小腿前滾），吸氣推回平板。' }
+                ],
+                mistakesEn: 'Letting hips sag below shoulder level when extending back into plank.',
+                mistakesZh: '推回平板時腰臀下塌低於肩膀高度。'
+            },
+            {
+                id: 'roller-6', en: 'Foam Roller Seated Spine Twist', zh: '滾筒坐姿脊椎扭轉',
+                equip: 'roller', equipLabel: 'Foam Roller 滾筒', focus: 'back', focusLabel: 'Back & Posture 美背體態',
+                pose: 'seated_roller_twist', dur: 45, reps: '6 twists each side',
+                musclesEn: 'Internal/External Obliques · Thoracic Rotators',
+                musclesZh: '腹內外斜肌 · 胸椎旋轉肌群',
+                breathEn: 'Inhale sit tall holding roller at chest height; exhale rotate ribs twice; inhale center',
+                breathZh: '吸氣雙手捧滾筒於胸前坐直；吐氣肋骨帶動扭轉兩拍；吸氣回正',
+                steps: [
+                    { en: 'Sit tall with legs extended together (bend knees slightly if tight); hold Foam Roller at chest height.', zh: '雙腿併攏伸直坐高（緊繃可微屈膝），雙手輕捧滾筒兩端置於胸前高度。' },
+                    { en: 'Keep heels glued together so pelvis cannot shift or twist.', zh: '保持雙腳跟緊貼對齊，確保骨盆完全固定不隨上身移動。' },
+                    { en: 'Exhale pulse-rotate torso from waist to right (exhale-exhale); inhale center; switch left.', zh: '吐氣從腰際帶動胸廓向右扭轉（吐、吐加深），吸氣回正後換左側。' }
+                ],
+                mistakesEn: 'Swinging arms across body while chest stays facing forward.',
+                mistakesZh: '只靠手臂左右擺動滾筒，胸口卻未真正隨脊椎旋轉。'
+            },
+            {
+                id: 'roller-7', en: 'Foam Roller Mermaid Side Stretch', zh: '滾筒美人魚側腰延展',
+                equip: 'roller', equipLabel: 'Foam Roller 滾筒', focus: 'cooldown', focusLabel: 'Stretch & Release 伸展放鬆',
+                pose: 'seated_roller_mermaid', dur: 60, reps: '4 deep arcs per side',
+                musclesEn: 'Quadratus Lumborum · Latissimus Dorsi · Intercostals',
+                musclesZh: '腰方肌 · 背闊肌 · 肋間肌側線',
+                breathEn: 'Inhale reach top arm up; exhale roll Foam Roller outward into deep lateral arc',
+                breathZh: '吸氣對側手臂高舉拉長；吐氣手推滾筒向外滑動做深層側彎延展',
+                steps: [
+                    { en: 'Sit in Z-sit (or cross-legged) with Foam Roller placed horizontally to right side, right hand on roller.', zh: '美人魚 Z 字坐姿（或盤腿），滾筒橫放於身體右側，右手腕輕搭滾筒。' },
+                    { en: 'Inhale reach left arm overhead; exhale glide roller outward while bending laterally to right.', zh: '吸氣左手舉高貼近耳朵；吐氣右手推滾筒向外滑出，身體向右側彎畫大弧。' },
+                    { en: 'Anchor left sit-bone down, take a full breath into left ribs, and exhale return upright.', zh: '保持左側坐骨沉向墊面，深吸氣撐開左側肋間，吐氣收腹帶回直立坐姿。' }
+                ],
+                mistakesEn: 'Lifting opposite hip off mat or shrugging bottom shoulder toward ear.',
+                mistakesZh: '側彎時對側臀部離地掀起，或支撐側肩膀聳向耳朵。'
+            },
+
+            // --- PILATES BALL (7) ---
+            {
+                id: 'ball-1', en: 'Bridge Glute with Mini Fitness Ball', zh: '夾球骨盆捲動臀橋（參考圖動作）',
+                equip: 'ball', equipLabel: 'Pilates Ball 小球', focus: 'glutes', focusLabel: 'Glutes & Legs 臀腿塑形',
+                pose: 'supine_ball_bridge', dur: 60, reps: '12 squeeze bridges',
+                musclesEn: 'Gluteus Maximus · Adductors · Pelvic Floor',
+                musclesZh: '臀大肌 · 大腿內收肌群 · 骨盆底肌',
+                breathEn: 'Exhale squeeze ball & articulate hips up; inhale pulse squeeze twice; exhale roll down',
+                breathZh: '吐氣夾緊小球並捲動骨盆抬臀；吸氣頂峰加夾兩下；吐氣逐節放回',
+                steps: [
+                    { en: 'Lie supine with knees bent, feet flat hip-width apart, and place Pilates Ball between inner knees.', zh: '仰臥屈膝，雙腳平放與髖同寬，將藍色普拉提小球夾於雙膝內側。' },
+                    { en: 'Exhale squeeze ball firmly to engage inner thighs and peel pelvis & spine up into a straight bridge.', zh: '吐氣向內夾緊小球啟動內收肌，同時捲動尾骨將臀部與脊椎逐節抬成斜直線。' },
+                    { en: 'Inhale at top with 2 extra inner-thigh squeezes; exhale roll spine back down to starting position A.', zh: '頂峰吸氣停留並加壓夾球兩下，吐氣由上背至臀部逐節放回起始姿勢 A。' }
+                ],
+                mistakesEn: 'Flaring ribs at top of bridge or letting knees drift apart; keep steady inward pressure on ball.',
+                mistakesZh: '頂峰時肋骨外翻挺腰，或雙膝鬆開令小球滑落。'
+            },
+            {
+                id: 'ball-2', en: 'Ball Behind Back C-Curve Roll Back', zh: '背後墊球 C 型捲腹雕塑',
+                equip: 'ball', equipLabel: 'Pilates Ball 小球', focus: 'core', focusLabel: 'Core & Abs 核心腹肌',
+                pose: 'seated_ball_c_curve', dur: 60, reps: '12 C-curve pulses',
+                musclesEn: 'Deep Rectus Abdominis · Transverse Abdominis',
+                musclesZh: '深層腹直肌 · 腹橫肌',
+                breathEn: 'Inhale sit tall; exhale tuck pelvis back onto ball & deepen abdominal scoop',
+                breathZh: '吸氣坐直拉長脊椎；吐氣骨盆後傾輕靠小球並深化腹部內凹',
+                steps: [
+                    { en: 'Sit with knees bent, feet flat, and tuck soft Pilates Ball behind sacrum/lower back.', zh: '屈膝坐穩雙腳踩地，將普拉提小球卡在薦骨與下腰後方。' },
+                    { en: 'Extend arms forward, exhale scoop belly, and roll pelvis back until lower back meets ball.', zh: '雙臂向前平舉，吐氣收腹捲動骨盆後傾，令下背輕觸小球獲得回饋。' },
+                    { en: 'Perform small, controlled abdominal curls without resting weight passively on the ball.', zh: '保持腹部張力做小幅上下捲腹脈衝，切勿整個人癱靠在球上休息。' }
+                ],
+                mistakesEn: 'Collapsing torso weight onto the ball instead of maintaining active deep core tension.',
+                mistakesZh: '把上身重量完全壓在小球上偷懶，失去核心主動發力。'
+            },
+            {
+                id: 'ball-3', en: 'Ball Squeeze Teaser Prep', zh: '夾球 V 字核心平衡',
+                equip: 'ball', equipLabel: 'Pilates Ball 小球', focus: 'core', focusLabel: 'Core & Abs 核心腹肌',
+                pose: 'supine_ball_teaser', dur: 45, reps: '8 V-sit balances',
+                musclesEn: 'Full Abdominals · Hip Flexors · Adductors',
+                musclesZh: '全腹肌群 · 髖屈肌 · 大腿內收肌',
+                breathEn: 'Exhale squeeze ball & roll torso up to V-balance; inhale lift chest; exhale roll down',
+                breathZh: '吐氣夾球捲起上身成 V 字平衡；吸氣挺胸拉長；吐氣逐節躺回',
+                steps: [
+                    { en: 'Lie supine with knees bent (or 45° extended) squeezing Pilates Ball between knees or ankles.', zh: '仰臥屈膝（進階雙腿伸直 45°），雙膝或腳踝內側夾緊普拉提小球。' },
+                    { en: 'Inhale arms to ceiling; exhale scoop abs and peel upper torso up to balance behind sit-bones.', zh: '吸氣雙臂舉向天花板；吐氣收腹捲起上身，平衡於坐骨後方成 V 字型。' },
+                    { en: 'Reach arms parallel to shins with open collarbones for 2 breaths, then articulate down.', zh: '雙臂平行小腿前伸、鎖骨打開停留 2 個呼吸，再逐節控制躺回墊上。' }
+                ],
+                mistakesEn: 'Rounding upper shoulders forward or swinging arms rapidly for momentum.',
+                mistakesZh: '圓肩駝背或快速甩動手臂借力起身。'
+            },
+            {
+                id: 'ball-4', en: 'Supine Ball Inner Thigh Pulse', zh: '仰臥夾球內收肌脈衝',
+                equip: 'ball', equipLabel: 'Pilates Ball 小球', focus: 'glutes', focusLabel: 'Glutes & Legs 臀腿塑形',
+                pose: 'supine_ball_pulse', dur: 45, reps: '20 rhythmic pulses',
+                musclesEn: 'Adductor Magnus/Longus · Pelvic Floor · Lower Abs',
+                musclesZh: '大腿內收大肌與長肌 · 骨盆底肌 · 下腹肌',
+                breathEn: 'Sharp exhale on every inward squeeze; inhale release 20% tension',
+                breathZh: '每次短促吐氣向內用力夾球；吸氣微放 20% 張力不鬆脫',
+                steps: [
+                    { en: 'Lie supine with legs extended straight toward ceiling (soft knees if needed), ball between ankles or knees.', zh: '仰臥雙腿垂直舉向天花板（緊繃可微屈膝），將小球夾於雙踝或雙膝之間。' },
+                    { en: 'Anchor lower back lightly into mat and relax shoulders wide.', zh: '下背輕貼墊面穩定核心，雙肩放鬆打開。' },
+                    { en: 'Pulse-squeeze the ball inward on rhythmic exhales to fire deep inner thigh muscles.', zh: '配合節奏感短促吐氣向內脈衝夾球，精準啟動大腿內側深層線條。' }
+                ],
+                mistakesEn: 'Holding breath or tensing neck and jaw during pulses.',
+                mistakesZh: '夾球時憋氣或肩頸、下巴過度緊繃。'
+            },
+            {
+                id: 'ball-5', en: 'Prone Ball Press Swan Extension', zh: '俯臥推球天鵝美背伸展',
+                equip: 'ball', equipLabel: 'Pilates Ball 小球', focus: 'back', focusLabel: 'Back & Posture 美背體態',
+                pose: 'prone_ball_swan', dur: 45, reps: '10 back extensions',
+                musclesEn: 'Mid/Lower Trapezius · Rhomboids · Thoracic Extensors',
+                musclesZh: '中下斜方肌 · 菱形肌 · 胸椎伸肌',
+                breathEn: 'Inhale press hands lightly on ball, roll inward & lift chest; exhale roll out & lower',
+                breathZh: '吸氣雙手輕壓小球向內滾動並抬起胸口；吐氣向前推球還原',
+                steps: [
+                    { en: 'Lie prone with legs extended and wrists/forearms resting on Pilates Ball out in front.', zh: '俯臥雙腿伸直，雙臂前伸將手腕與前臂輕搭在普拉提小球上方。' },
+                    { en: 'Engage abs off mat, inhale glide shoulder blades down, and roll ball toward chest as upper back lifts.', zh: '腹部微收離地，吸氣肩胛骨下沉，雙手帶動小球向胸口滾動同時抬起上背。' },
+                    { en: 'Exhale glide ball forward to lengthen spine back down to mat.', zh: '吐氣將小球向前滾出，拉長脊椎緩慢落回起始位。' }
+                ],
+                mistakesEn: 'Pushing downward heavily into the ball and shrugging shoulders.',
+                mistakesZh: '雙手死力向下壓扁小球並伴隨聳肩。'
+            },
+            {
+                id: 'ball-6', en: 'Single Leg Stretch Ball Pass', zh: '單腿伸展雙手傳球',
+                equip: 'ball', equipLabel: 'Pilates Ball 小球', focus: 'core', focusLabel: 'Core & Abs 核心腹肌',
+                pose: 'supine_ball_pass', dur: 60, reps: '12 alternating passes',
+                musclesEn: 'Rectus Abdominis · Obliques · Core Coordination',
+                musclesZh: '腹直肌 · 腹斜肌 · 核心協調控制',
+                breathEn: 'Exhale pass ball underneath bent thigh; inhale switch legs smoothly',
+                breathZh: '吐氣將小球從屈膝大腿下方傳給另一手；吸氣流暢換腿',
+                steps: [
+                    { en: 'Curl head and shoulder blades off mat holding Pilates Ball in right hand.', zh: '捲起頭與肩胛骨離地，右手握持普拉提小球。' },
+                    { en: 'Draw right knee in, extend left leg to 45°, and pass ball underneath right thigh to left hand.', zh: '右膝屈膝拉向胸口、左腿伸直 45°，吐氣將球從右大腿下方傳交給左手。' },
+                    { en: 'Switch legs and pass ball under left thigh without rocking pelvis.', zh: '換左膝屈膝、右腿伸直，將球從左大腿下方傳回右手，全程骨盆不晃動。' }
+                ],
+                mistakesEn: 'Dropping head/shoulders between passes or letting lower back arch.',
+                mistakesZh: '傳球換邊時上背高度掉落，或下背離地拱起。'
+            },
+            {
+                id: 'ball-7', en: 'Side-Lying Ball Double Leg Lift', zh: '側臥夾球雙腿上提',
+                equip: 'ball', equipLabel: 'Pilates Ball 小球', focus: 'core', focusLabel: 'Core & Abs 核心腹肌',
+                pose: 'sidelying_ball_lift', dur: 60, reps: '10 lifts per side',
+                musclesEn: 'Obliques · Gluteus Medius · Inner Thighs',
+                musclesZh: '腹內外斜肌 · 臀中肌 · 大腿內收肌',
+                breathEn: 'Exhale squeeze ball & float both legs upward; inhale lower with control',
+                breathZh: '吐氣夾緊小球並帶動雙腿同時上提；吸氣有控制地緩慢放下',
+                steps: [
+                    { en: 'Lie on side in one long line, head resting on bottom arm, top fingertips lightly on mat in front.', zh: '側臥成一垂直線，頭枕於下方手臂，上方手指輕點胸前墊面維持平衡。' },
+                    { en: 'Place Pilates Ball between inner ankles and lift bottom waist slightly off mat.', zh: '將小球夾於雙腳踝內側，下側腰微微提起離地（保留小隧道空間）。' },
+                    { en: 'Exhale squeeze ball and lift both legs together from side waist; inhale lower slowly.', zh: '吐氣夾緊小球並由側腰發力將雙腿併攏向上抬起，吸氣緩慢放回。' }
+                ],
+                mistakesEn: 'Rolling backward onto the glute; keep top hip stacked directly over bottom hip.',
+                mistakesZh: '身體向後翻倒坐在臀部上；保持上方骨盆垂直疊在下方骨盆正上方。'
+            },
+
+            // --- RESISTANCE BAND (7) ---
+            {
+                id: 'band-1', en: 'Band Feet in Straps Leg Circles', zh: '彈力帶腳套畫圈（Reformer模擬）',
+                equip: 'band', equipLabel: 'Resistance Band 橡筋繩', focus: 'glutes', focusLabel: 'Glutes & Legs 臀腿塑形',
+                pose: 'supine_band_circles', dur: 60, reps: '8 circles each direction',
+                musclesEn: 'Glutes · Hamstrings · Adductors · Pelvic Stability',
+                musclesZh: '臀肌 · 大腿後側 · 內收肌 · 骨盆核心穩定',
+                breathEn: 'Inhale open legs apart; exhale sweep down & press together against band tension',
+                breathZh: '吸氣雙腿向兩側打開；吐氣對抗彈力帶張力向下畫圓併攏',
+                steps: [
+                    { en: 'Loop middle of Resistance Band around both arches; hold ends firmly with elbows anchored to mat.', zh: '將彈力帶中段套穩於雙腳足弓，雙手握緊兩端並將手肘固定貼地（模擬 Reformer 腳套）。' },
+                    { en: 'Extend legs straight up to 90°, anchoring tailbone heavy on mat.', zh: '雙腿伸直舉向 90°，尾骨沉穩貼緊墊面。' },
+                    { en: 'Inhale open legs wide; exhale sweep down to 45° and zip inner thighs together; reverse direction.', zh: '吸氣雙腿向兩側打開；吐氣向下畫大圓至 45° 並夾緊內側併攏，完成後反方向畫圈。' }
+                ],
+                mistakesEn: 'Lowering legs too far and letting lower back arch off the mat.',
+                mistakesZh: '雙腿下放角度過低導致腰椎離地拱起。'
+            },
+            {
+                id: 'band-2', en: 'Band Feet in Straps Frog Press', zh: '彈力帶青蛙蹬腿（Reformer模擬）',
+                equip: 'band', equipLabel: 'Resistance Band 橡筋繩', focus: 'glutes', focusLabel: 'Glutes & Legs 臀腿塑形',
+                pose: 'supine_band_frog', dur: 60, reps: '12 Pilates-V presses',
+                musclesEn: 'Gluteus Maximus · Quadriceps · Inner Thighs',
+                musclesZh: '臀大肌 · 股四頭肌 · 大腿內收肌',
+                breathEn: 'Exhale press heels out to 45° diagonal; inhale bend knees wide into frog',
+                breathZh: '吐氣腳跟併攏向前 45° 蹬直雙腿；吸氣屈膝向兩側收回青蛙式',
+                steps: [
+                    { en: 'Keep Resistance Band looped around arches, elbows anchored at sides, heels glued in Pilates V.', zh: '彈力帶套穩雙腳足弓、手肘貼地，雙腳跟緊貼、腳尖微開成普拉提 V 字。' },
+                    { en: 'Inhale bend knees outward toward shoulders while keeping heels pressed together.', zh: '吸氣雙膝向兩側打開屈膝收回，保持腳跟始終互推不分離。' },
+                    { en: 'Exhale press through heels to extend legs fully at 45°, wrapping inner thighs together.', zh: '吐氣用腳跟推出對抗彈力帶，將雙腿向 45° 斜前方完全蹬直並夾緊大腿內側。' }
+                ],
+                mistakesEn: 'Separating heels during extension or letting elbows lift off mat.',
+                mistakesZh: '蹬腿時腳跟分開或手肘被彈力帶拉離墊面。'
+            },
+            {
+                id: 'band-3', en: 'Seated Band Rowing Back Sculpt', zh: '坐姿彈力帶划船美背',
+                equip: 'band', equipLabel: 'Resistance Band 橡筋繩', focus: 'back', focusLabel: 'Back & Posture 美背體態',
+                pose: 'seated_band_row', dur: 45, reps: '12 scapular rows',
+                musclesEn: 'Rhomboids · Mid/Lower Trapezius · Posterior Deltoid',
+                musclesZh: '菱形肌 · 中下斜方肌 · 後三角肌',
+                breathEn: 'Exhale draw elbows back & squeeze shoulder blades; inhale return with control',
+                breathZh: '吐氣手肘貼肋向後拉並夾緊肩胛骨；吸氣有控制地緩慢回放',
+                steps: [
+                    { en: 'Sit tall with legs extended (or sit on Yoga Block) and wrap Resistance Band around arches.', zh: '雙腿伸直坐高（可墊瑜伽磚），將彈力帶繞過雙腳足弓。' },
+                    { en: 'Hold band ends with palms facing inward and spine lengthened vertically.', zh: '雙手掌心相對握住彈力帶兩端，頭頂向上延伸拉長脊椎。' },
+                    { en: 'Exhale draw elbows narrow past ribs, squeezing shoulder blades together without shrugging.', zh: '吐氣雙肘貼近肋骨向後平拉，向脊椎中線夾緊肩胛骨並保持肩膀下沉。' }
+                ],
+                mistakesEn: 'Allowing band tension to pull torso forward into a rounded slump on return.',
+                mistakesZh: '回放時被彈力帶拉著向前駝背圓肩。'
+            },
+            {
+                id: 'band-4', en: 'Band Assisted Teaser Roll Up', zh: '彈力帶輔助 V 字起身',
+                equip: 'band', equipLabel: 'Resistance Band 橡筋繩', focus: 'core', focusLabel: 'Core & Abs 核心腹肌',
+                pose: 'supine_band_teaser', dur: 45, reps: '8 controlled teasers',
+                musclesEn: 'Full Abdominals · Spinal Control · Hip Flexors',
+                musclesZh: '全腹肌群 · 脊椎逐節控制 · 髖屈肌',
+                breathEn: 'Exhale scoop abs & roll up into V-balance using light band support; inhale lift chest',
+                breathZh: '吐氣收腹借彈力帶輕微張力捲起成 V 字平衡；吸氣挺胸；吐氣躺回',
+                steps: [
+                    { en: 'Lie supine with Resistance Band looped around both arches, holding ends, legs at 45°.', zh: '仰臥將彈力帶套於雙腳足弓，雙手握帶、雙腿伸直舉高呈 45°。' },
+                    { en: 'Exhale nod chin and articulate spine up into a balanced V-shape with open chest.', zh: '吐氣點頭收腹，逐節捲起上身至坐骨後方平衡，雙臂伸直、胸口打開成 V 字。' },
+                    { en: 'Pause 2 seconds at top, then articulate vertebra by vertebra back down to mat.', zh: '頂峰停留 2 秒保持穩定呼吸，再逐節控制躺回墊上。' }
+                ],
+                mistakesEn: 'Yanking hard with biceps instead of initiating the curl from deep abdominals.',
+                mistakesZh: '雙手手臂猛力拉扯彈力帶起身，而非由深層腹肌捲動帶起。'
+            },
+            {
+                id: 'band-5', en: 'Side-Lying Band Kick Press', zh: '側臥彈力帶側踢蹬腿',
+                equip: 'band', equipLabel: 'Resistance Band 橡筋繩', focus: 'glutes', focusLabel: 'Glutes & Legs 臀腿塑形',
+                pose: 'sidelying_band_press', dur: 60, reps: '12 presses per side',
+                musclesEn: 'Gluteus Medius · Gluteus Maximus · Obliques',
+                musclesZh: '臀中肌 · 臀大肌 · 腹斜肌',
+                breathEn: 'Exhale press top heel straight out against band resistance; inhale bend knee in',
+                breathZh: '吐氣上方腳跟對抗彈力帶向遠處蹬直；吸氣屈膝收回',
+                steps: [
+                    { en: 'Lie on side with bottom knee bent for stability, Resistance Band looped around top foot, holding ends near chest.', zh: '側臥下方屈膝穩定身體，彈力帶套於上方足弓，雙手握緊兩端固定於胸前。' },
+                    { en: 'Lift bottom waist slightly off mat and keep top hip stacked vertically.', zh: '下側腰微微提起離地，上方骨盆垂直對齊下方骨盆不後仰。' },
+                    { en: 'Exhale press top foot straight out at hip height until leg is fully extended; inhale bend back.', zh: '吐氣將上方腳跟沿髖部高度向遠處完全蹬直對抗阻力，吸氣屈膝收回。' }
+                ],
+                mistakesEn: 'Turning top toes toward ceiling (quadriceps takeover); keep foot parallel to floor.',
+                mistakesZh: '上方腳尖翻向天花板導致大腿前側代償；保持腳掌與地面平行。'
+            },
+            {
+                id: 'band-6', en: 'Kneeling Band Lat Pull-Down', zh: '跪姿彈力帶高舉下拉',
+                equip: 'band', equipLabel: 'Resistance Band 橡筋繩', focus: 'upper', focusLabel: 'Upper Body 上肢肩帶',
+                pose: 'kneeling_band_pulldown', dur: 45, reps: '12 lat pulls',
+                musclesEn: 'Latissimus Dorsi · Teres Major · Core Anti-Extension',
+                musclesZh: '背闊肌 · 大圓肌 · 核心抗伸展穩定',
+                breathEn: 'Exhale pull band wide & down to collarbone; inhale raise overhead with control',
+                breathZh: '吐氣將彈力帶向兩側拉開並下拉至鎖骨前；吸氣有控制地舉回頭頂',
+                steps: [
+                    { en: 'Tall kneel with knees hip-width apart, glutes engaged, ribs stacked directly over pelvis.', zh: '高跪姿雙膝與髖同寬，臀肌微收、肋骨垂直對齊骨盆正上方。' },
+                    { en: 'Hold Resistance Band overhead wider than shoulders with light tension.', zh: '雙手寬握彈力帶舉過頭頂，保持帶身微緊有張力。' },
+                    { en: 'Exhale draw elbows down toward back pockets, pulling band wide to upper chest.', zh: '吐氣手肘向後褲袋方向下拉，將彈力帶向兩側拉開至上胸鎖骨位置。' }
+                ],
+                mistakesEn: 'Flaring ribs or jutting head forward as band comes down.',
+                mistakesZh: '下拉時肋骨外翻挺腰或頭部前伸。'
+            },
+            {
+                id: 'band-7', en: 'Supine Band Hamstring Stretch', zh: '仰臥彈力帶腿後側深度伸展',
+                equip: 'band', equipLabel: 'Resistance Band 橡筋繩', focus: 'cooldown', focusLabel: 'Stretch & Release 伸展放鬆',
+                pose: 'supine_band_stretch', dur: 60, reps: '30s hold each leg',
+                musclesEn: 'Hamstrings · Gastrocnemius · Posterior Fascia',
+                musclesZh: '膕繩肌（大腿後側）· 小腿腓腸肌 · 後側筋膜',
+                breathEn: 'Inhale lengthen heel toward ceiling; long exhale ease leg closer gently',
+                breathZh: '吸氣腳跟向天花板方向蹬長；長吐氣溫和將腿拉近胸口伸展',
+                steps: [
+                    { en: 'Lie flat with Resistance Band looped around right arch, right leg extended to ceiling, left leg flat.', zh: '仰臥平躺，彈力帶套於右腳足弓並垂直伸向天花板，左腿平放墊面伸直。' },
+                    { en: 'Rest elbows on mat so shoulders and neck remain completely relaxed.', zh: '雙手肘平放墊面握帶，確保肩頸完全放鬆不聳肩。' },
+                    { en: 'Keep right sit-bone heavy on mat; with each exhale gently guide leg closer for 30s per side.', zh: '保持右側坐骨沉向墊面不離地，隨每次吐氣溫和加深伸展（每側停留 30 秒）。' }
+                ],
+                mistakesEn: 'Lifting right hip off mat or hunching shoulders while pulling the band.',
+                mistakesZh: '拉帶時右側臀部離地掀起，或肩頸緊繃聳起。'
+            },
+
+            // --- DUMBBELLS (7) ---
+            {
+                id: 'db-1', en: 'Dumbbell Hug a Tree (Reformer Sim)', zh: '啞鈴抱樹式（Reformer模擬）',
+                equip: 'dumbbell', equipLabel: 'Dumbbell 啞鈴', focus: 'upper', focusLabel: 'Upper Body 上肢肩帶',
+                pose: 'kneeling_db_hug', dur: 45, reps: '12 chest flyes',
+                musclesEn: 'Pectoralis Major · Anterior Deltoid · Serratus Anterior',
+                musclesZh: '胸大肌 · 前三角肌 · 前鋸肌',
+                breathEn: 'Inhale open rounded arms wide to sides; exhale hug arms closed in front of chest',
+                breathZh: '吸氣保持圓弧手型向兩側打開；吐氣如抱大樹般於胸前合攏',
+                steps: [
+                    { en: 'Tall kneel (using light 1–3kg dumbbells) with arms rounded in front of chest like hugging a tree.', zh: '高跪姿手持輕啞鈴（1–3kg），雙臂於胸前呈圓弧抱樹姿勢，手肘微屈低於肩膀。' },
+                    { en: 'Inhale open arms wide to shoulder line while keeping soft elbow bend locked.', zh: '吸氣保持手肘弧度固定，雙臂向兩側打開至身體兩旁不超過肩線。' },
+                    { en: 'Exhale engage chest and serratus to bring knuckles back together without rounding shoulders.', zh: '吐氣胸肌與前鋸肌發力將雙臂合攏回胸前，保持鎖骨開闊不圓肩。' }
+                ],
+                mistakesEn: 'Rolling shoulders forward at the close or using overly heavy weights.',
+                mistakesZh: '合攏時肩膀向前內扣，或使用過重啞鈴導致斜方肌代償。'
+            },
+            {
+                id: 'db-2', en: 'Dumbbell Chest Expansion (Reformer Sim)', zh: '啞鈴擴胸挺背（Reformer模擬）',
+                equip: 'dumbbell', equipLabel: 'Dumbbell 啞鈴', focus: 'back', focusLabel: 'Back & Posture 美背體態',
+                pose: 'kneeling_db_expansion', dur: 45, reps: '12 posture pulls',
+                musclesEn: 'Posterior Deltoid · Rhomboids · Triceps · Posture',
+                musclesZh: '後三角肌 · 菱形肌 · 三頭肌 · 美背體態肌群',
+                breathEn: 'Inhale press straight arms back past hips & open chest; exhale return smoothly',
+                breathZh: '吸氣伸直雙臂向臀部後方推壓開胸；吐氣有控制地緩慢回正',
+                steps: [
+                    { en: 'Tall kneel with light dumbbells at sides, palms facing backward, crown of head reaching tall.', zh: '高跪姿雙手握輕啞鈴垂於體側、掌心朝後，頭頂向上延伸拉長脊椎。' },
+                    { en: 'Inhale press straight arms behind hip line, broadening collarbones and drawing shoulder blades together.', zh: '吸氣保持手臂伸直向臀後推壓，打開鎖骨並向內夾緊肩胛骨。' },
+                    { en: 'Optional: look left, right, center at peak extension; exhale return arms to sides.', zh: '頂峰停留可做「左看、右看、回正」頸部靈活練習，吐氣緩慢放回體側。' }
+                ],
+                mistakesEn: 'Leaning torso forward or thrusting ribs out when pressing arms back.',
+                mistakesZh: '手臂後推時上身前傾或肋骨向前頂出。'
+            },
+            {
+                id: 'db-3', en: 'Dumbbell Serving the Tray (Reformer Sim)', zh: '啞鈴托盤前推（Reformer模擬）',
+                equip: 'dumbbell', equipLabel: 'Dumbbell 啞鈴', focus: 'upper', focusLabel: 'Upper Body 上肢肩帶',
+                pose: 'kneeling_db_tray', dur: 45, reps: '12 forward presses',
+                musclesEn: 'Anterior Deltoid · Biceps · Core Anti-Extension',
+                musclesZh: '前三角肌 · 二頭肌 · 核心抗後仰穩定',
+                breathEn: 'Exhale press palms-up trays straight forward; inhale draw elbows back to waist',
+                breathZh: '吐氣掌心朝上如端托盤般向前推直；吸氣手肘平順收回腰側',
+                steps: [
+                    { en: 'Tall kneel or sit tall holding dumbbells palms-up (as if holding two serving trays), elbows bent at ribs.', zh: '高跪或坐姿掌心朝上握輕啞鈴（如雙手端托盤），手肘屈曲貼近腰側。' },
+                    { en: 'Exhale brace abs and press arms forward to shoulder height until fully extended.', zh: '吐氣收緊核心避免後仰，雙臂向前推直與肩同高。' },
+                    { en: 'Inhale bend elbows smoothly back to waist alignment without leaning back.', zh: '吸氣屈肘平滑收回腰側起始位，全程保持肩膀下沉。' }
+                ],
+                mistakesEn: 'Leaning upper body backward to counterbalance the forward reach.',
+                mistakesZh: '向前推啞鈴時上身向後仰借力平衡。'
+            },
+            {
+                id: 'db-4', en: 'Weighted Criss-Cross Oblique Twist', zh: '啞鈴負重交叉捲腹扭轉',
+                equip: 'dumbbell', equipLabel: 'Dumbbell 啞鈴', focus: 'core', focusLabel: 'Core & Abs 核心腹肌',
+                pose: 'supine_db_crisscross', dur: 45, reps: '10 twists per side',
+                musclesEn: 'Internal/External Obliques · Rectus Abdominis',
+                musclesZh: '腹內外斜肌 · 腹直肌',
+                breathEn: 'Exhale rotate ribcage toward opposite bent knee; inhale pass through center',
+                breathZh: '吐氣肋骨帶動啞鈴轉向對側屈膝；吸氣經過中心換邊',
+                steps: [
+                    { en: 'Lie supine holding one light dumbbell horizontally at chest; curl head/shoulders up, legs in Tabletop.', zh: '仰臥雙手橫握一支輕啞鈴於胸前，捲起頭肩離地、雙腿呈桌面式。' },
+                    { en: 'Exhale extend left leg to 45° while rotating right ribs and dumbbell toward right knee.', zh: '吐氣左腿向前伸直 45°，同時上身與啞鈴向右側屈膝方向扭轉。' },
+                    { en: 'Inhale pass through center; exhale rotate left while anchoring pelvis completely steady.', zh: '吸氣經過中心保持上背高度，吐氣轉向左側，骨盆始終穩定貼地。' }
+                ],
+                mistakesEn: 'Swinging dumbbell across with arms without actually lifting and rotating the shoulder blade.',
+                mistakesZh: '只用雙手左右甩動啞鈴，肩胛骨卻沒有離地旋轉。'
+            },
+            {
+                id: 'db-5', en: 'Dumbbell Sumo Squat Pulse', zh: '啞鈴相撲深蹲脈衝塑腿',
+                equip: 'dumbbell', equipLabel: 'Dumbbell 啞鈴', focus: 'glutes', focusLabel: 'Glutes & Legs 臀腿塑形',
+                pose: 'standing_db_sumo', dur: 60, reps: '20s bottom pulses × 2',
+                musclesEn: 'Adductors · Gluteus Maximus · Quadriceps',
+                musclesZh: '大腿內收肌 · 臀大肌 · 股四頭肌',
+                breathEn: 'Inhale sink vertical torso down; sharp exhales on small 3cm bottom pulses',
+                breathZh: '吸氣保持上身垂直下蹲；底部停留配合短促吐氣做 3cm 小幅脈衝',
+                steps: [
+                    { en: 'Stand wide with toes turned out 45°, holding one dumbbell vertically between thighs.', zh: '雙腳寬距站立、腳尖外展 45°，雙手垂直握持一支啞鈴於大腿內側前方。' },
+                    { en: 'Keep spine upright (vertical wall slide) as you bend knees tracking over second/third toes.', zh: '想像背貼牆壁垂直下蹲，膝蓋對齊第二、三腳趾方向打開。' },
+                    { en: 'Hold low squat and pulse up/down 3cm with rhythmic exhales to fire glutes and inner thighs.', zh: '停留低位配合節奏短促吐氣上下微幅脈衝 3cm，深度刺激臀腿內側。' }
+                ],
+                mistakesEn: 'Letting knees cave inward or pitching chest forward.',
+                mistakesZh: '下蹲時膝蓋內扣或上身過度前傾。'
+            },
+            {
+                id: 'db-6', en: 'Hinged Dumbbell Tricep Kickback', zh: '俯身啞鈴三頭肌後伸',
+                equip: 'dumbbell', equipLabel: 'Dumbbell 啞鈴', focus: 'upper', focusLabel: 'Upper Body 上肢肩帶',
+                pose: 'standing_db_kickback', dur: 45, reps: '12 tricep extensions',
+                musclesEn: 'Triceps Brachii · Posterior Deltoid · Spinal Stabilizers',
+                musclesZh: '肱三頭肌 · 後三角肌 · 核心背部穩定',
+                breathEn: 'Exhale extend forearms straight back & pause 1s; inhale bend to 90°',
+                breathZh: '吐氣前臂向後完全伸直並停留 1 秒；吸氣屈肘回 90°',
+                steps: [
+                    { en: 'Stand hip-width with soft knees, hinge 45° at hips with flat back and engaged abs.', zh: '雙腳與髖同寬微屈膝，收腹保持平背由髖關節前傾 45°。' },
+                    { en: 'Pin upper arms high alongside ribs and lock elbows in place.', zh: '大臂夾緊肋骨兩側抬高與背平行，手肘關節固定如鉸鏈。' },
+                    { en: 'Exhale extend forearms straight back until arms are parallel to torso; inhale return to 90°.', zh: '吐氣小臂向後完全伸直（頂峰夾緊三頭肌 1 秒），吸氣屈肘回 90°。' }
+                ],
+                mistakesEn: 'Swinging upper arms forward/backward or rounding upper back.',
+                mistakesZh: '大臂前後甩動借力，或上背圓肩駝背。'
+            },
+            {
+                id: 'db-7', en: 'Dumbbell Seated Saw Twist', zh: '啞鈴鋸子式脊椎扭轉伸展',
+                equip: 'dumbbell', equipLabel: 'Dumbbell 啞鈴', focus: 'core', focusLabel: 'Core & Abs 核心腹肌',
+                pose: 'seated_db_saw', dur: 45, reps: '6 saws each side',
+                musclesEn: 'Obliques · Erector Spinae · Hamstrings',
+                musclesZh: '腹斜肌 · 豎脊肌 · 大腿後側伸展',
+                breathEn: 'Inhale rotate tall T-arms; exhale reach front dumbbell past opposite pinky toe',
+                breathZh: '吸氣雙臂側平舉扭轉脊椎；吐氣前側啞鈴伸向對側小腳趾外側',
+                steps: [
+                    { en: 'Sit tall with legs wider than hips, feet flexed, light dumbbells held in wide T-position.', zh: '雙腿打開略寬於髖坐直、腳尖勾起，雙手握輕啞鈴向兩側平舉成 T 字。' },
+                    { en: 'Inhale twist torso right; exhale scoop belly and reach left dumbbell outside right little toe.', zh: '吸氣上身向右扭轉；吐氣收腹前傾，左手啞鈴伸向「右腳小趾外側」如拉鋸子。' },
+                    { en: 'Keep left sit-bone glued down; inhale stack back up rotated; exhale return center & switch.', zh: '保持左側坐骨緊貼墊面不掀起，吸氣坐直回正後換左側重複。' }
+                ],
+                mistakesEn: 'Lifting opposite hip off mat during the forward reach.',
+                mistakesZh: '前伸時對側臀部坐骨離地掀起。'
+            },
+
+            // --- YOGA BLOCK (7) ---
+            {
+                id: 'block-1', en: 'Yoga Block Squeeze Hundred', zh: '雙腿夾磚百次拍擊',
+                equip: 'block', equipLabel: 'Yoga Block 瑜伽磚', focus: 'core', focusLabel: 'Core & Abs 核心腹肌',
+                pose: 'supine_block_hundred', dur: 60, reps: '100 pumps with squeeze',
+                musclesEn: 'Transverse Abdominis · Adductors · Pelvic Floor',
+                musclesZh: '腹橫肌 · 大腿內收肌 · 骨盆底肌',
+                breathEn: 'Inhale 5 pumps; exhale squeeze Yoga Block firmly for 5 pumps',
+                breathZh: '吸氣拍臂 5 下；吐氣向內夾緊瑜伽磚並拍臂 5 下',
+                steps: [
+                    { en: 'Lie supine with legs in Tabletop (or 45°), hugging a lightweight foam Yoga Block between knees.', zh: '仰臥雙腿抬至桌面式（或 45°），雙膝內側夾緊一塊輕量泡棉瑜伽磚。' },
+                    { en: 'Exhale curl head and shoulder blades up, extending arms long beside hips.', zh: '吐氣捲起頭與肩胛骨離地，雙臂伸直懸空於臀部兩側。' },
+                    { en: 'Maintain steady inward pressure on the block throughout all 10 breath cycles.', zh: '全程保持雙膝向內穩定夾磚啟動骨盆底肌，完成 10 組呼吸拍擊。' }
+                ],
+                mistakesEn: 'Releasing block squeeze and letting lower back arch off mat.',
+                mistakesZh: '雙腿放鬆夾磚導致腰椎離地拱起。'
+            },
+            {
+                id: 'block-2', en: 'Split Lunge with Yoga Blocks', zh: '弓箭步扶磚下肢穩定雕塑',
+                equip: 'block', equipLabel: 'Yoga Block 瑜伽磚', focus: 'glutes', focusLabel: 'Glutes & Legs 臀腿塑形',
+                pose: 'standing_block_lunge', dur: 60, reps: '10 lunges per leg',
+                musclesEn: 'Gluteus Maximus · Quadriceps · Hip Flexor Mobility',
+                musclesZh: '臀大肌 · 股四頭肌 · 髖屈肌伸展',
+                breathEn: 'Inhale lower back knee vertically; exhale drive through front heel to stand',
+                breathZh: '吸氣後膝垂直向下沉；吐氣前腳跟蹬地發力站起',
+                steps: [
+                    { en: 'Step into split lunge with two tall Yoga Blocks framing front foot; rest fingertips lightly for posture.', zh: '前後分腿弓箭步站立，兩塊瑜伽磚直立置於前腳兩側，指尖輕扶磚面保持脊椎直立。' },
+                    { en: 'Inhale bend both knees straight down until back knee hovers above mat and front knee aligns over ankle.', zh: '吸氣雙膝同時屈曲垂直下蹲，後膝輕懸於墊面上方、前膝對齊腳踝。' },
+                    { en: 'Exhale press firmly through front heel and glute to rise; complete 10 reps per side.', zh: '吐氣前腳跟與臀部發力推起還原，每側完成 10 次後換腿。' }
+                ],
+                mistakesEn: 'Dumping body weight onto hands/blocks instead of driving through front leg.',
+                mistakesZh: '雙手過度壓在瑜伽磚上借力，而非由前腿臀腿主導發力。'
+            },
+            {
+                id: 'block-3', en: 'Supported Double-Block Chest Opener', zh: '雙磚支撐開胸與胸椎放鬆',
+                equip: 'block', equipLabel: 'Yoga Block 瑜伽磚', focus: 'cooldown', focusLabel: 'Stretch & Release 伸展放鬆',
+                pose: 'supine_block_opener', dur: 60, reps: '60s restorative breath',
+                musclesEn: 'Pectoralis Major/Minor · Thoracic Extension · Anterior Deltoid',
+                musclesZh: '胸大肌與胸小肌 · 胸椎後伸 · 肩前側筋膜',
+                breathEn: 'Deep lateral rib inhales; long melting exhales releasing shoulder tension',
+                breathZh: '深吸氣擴張胸廓與肋骨；長吐氣讓雙肩自然向兩側融化下沉',
+                steps: [
+                    { en: 'Place first Yoga Block horizontally on low/medium height beneath shoulder blades; second block under head.', zh: '第一塊瑜伽磚橫放（低或中高度）於肩胛骨正下方，第二塊墊於後腦勺支撐頭部。' },
+                    { en: 'Keep knees bent with feet flat and open arms into cactus/goalpost shape.', zh: '屈膝雙腳平踩墊面，雙臂向兩側打開呈仙人掌型或大字型。' },
+                    { en: 'Breathe deeply into front chest and ribs for 60 seconds to reverse rounded desk posture.', zh: '停留 60 秒做深層胸式呼吸，溫和打開長期久坐緊繃的胸口與圓肩。' }
+                ],
+                mistakesEn: 'Placing thoracic block too low against the lumbar spine.',
+                mistakesZh: '背部瑜伽磚放得太低頂到下腰椎（應墊在肩胛骨胸椎區域）。'
+            },
+            {
+                id: 'block-4', en: 'Block Squeeze Boat Pose Hold', zh: '坐姿夾磚船式核心定格',
+                equip: 'block', equipLabel: 'Yoga Block 瑜伽磚', focus: 'core', focusLabel: 'Core & Abs 核心腹肌',
+                pose: 'seated_block_boat', dur: 45, reps: '15s hold × 3 sets',
+                musclesEn: 'Rectus Abdominis · Transverse Abdominis · Adductors',
+                musclesZh: '腹直肌 · 腹橫肌 · 大腿內收肌',
+                breathEn: 'Steady Pilates breaths; deepen navel-to-spine & block squeeze on every exhale',
+                breathZh: '保持平穩普拉提呼吸；每次吐氣深化肚臍內收與夾磚力度',
+                steps: [
+                    { en: 'Balance behind sit-bones squeezing Yoga Block between inner knees, shins parallel to floor.', zh: '坐骨後方找平衡，雙膝內側夾緊瑜伽磚，小腿抬起與地面平行。' },
+                    { en: 'Reach arms forward parallel to mat, lifting sternum and drawing shoulders down.', zh: '雙臂向前平舉與墊面平行，胸骨上提、肩膀下沉遠離耳朵。' },
+                    { en: 'Hold with steady breathing for 15 seconds, tap toes briefly, and repeat 3 times.', zh: '穩定呼吸定格 15 秒，腳尖輕點地休息 3 秒後重複 3 組。' }
+                ],
+                mistakesEn: 'Collapsing chest or holding breath during the isometric hold.',
+                mistakesZh: '定格時胸口塌陷駝背或憋氣。'
+            },
+            {
+                id: 'block-5', en: 'Hands-on-Blocks Pilates Push-Up', zh: '雙手扶磚普拉提窄距俯臥撐',
+                equip: 'block', equipLabel: 'Yoga Block 瑜伽磚', focus: 'upper', focusLabel: 'Upper Body 上肢肩帶',
+                pose: 'plank_block_pushup', dur: 45, reps: '8–10 tricep push-ups',
+                musclesEn: 'Pectoralis Major · Triceps · Serratus Anterior · Core',
+                musclesZh: '胸大肌 · 肱三頭肌 · 前鋸肌 · 核心穩定',
+                breathEn: 'Inhale hug elbows narrow to ribs as chest lowers; exhale press up & protract shoulder blades',
+                breathZh: '吸氣手肘夾緊肋骨下放胸口；吐氣推起並飽滿推開肩胛骨',
+                steps: [
+                    { en: 'Place hands shoulder-width on two flat Yoga Blocks in high plank (or kneeling plank).', zh: '兩塊瑜伽磚平放與肩同寬，雙手扶磚進入高平板式（或跪姿平板）。' },
+                    { en: 'Inhale bend elbows straight back brushing ribs until chest aligns with blocks.', zh: '吸氣保持核心平直，手肘向正後方貼近肋骨屈肘下放胸口至磚面高度。' },
+                    { en: 'Exhale press blocks away and widen upper back at the top.', zh: '吐氣發力推離瑜伽磚還原，頂峰保持上背飽滿不塌肩。' }
+                ],
+                mistakesEn: 'Flaring elbows outward or letting lower back sag before chest descends.',
+                mistakesZh: '手肘向外張開，或胸口未下放腰部已先下塌。'
+            },
+            {
+                id: 'block-6', en: 'Single-Leg Elevated Block Bridge', zh: '單腳踩磚高架臀橋',
+                equip: 'block', equipLabel: 'Yoga Block 瑜伽磚', focus: 'glutes', focusLabel: 'Glutes & Legs 臀腿塑形',
+                pose: 'supine_block_single_bridge', dur: 60, reps: '10 bridges per leg',
+                musclesEn: 'Unilateral Gluteus Maximus · Hamstrings · Pelvic Anti-Rotation',
+                musclesZh: '單側臀大肌 · 膕繩肌 · 骨盆抗旋轉穩定',
+                breathEn: 'Exhale press block heel down & lift pelvis; inhale lower slowly',
+                breathZh: '吐氣踩磚腳跟下壓並抬起骨盆；吸氣緩慢控制放回',
+                steps: [
+                    { en: 'Lie supine with right heel centered on a flat Yoga Block and left leg extended straight to ceiling.', zh: '仰臥右腳跟踩穩於平放的瑜伽磚中央，左腿垂直伸直舉向天花板。' },
+                    { en: 'Press arms into mat and lock both hip bones level.', zh: '雙臂平壓墊面輔助穩定，保持左右骨盆水平對齊不傾斜。' },
+                    { en: 'Exhale drive through right heel for extended bridge range; inhale lower; 10 reps per leg.', zh: '吐氣右腳跟向下發力推起骨盆獲得更大活動幅度，吸氣放回（每側 10 次）。' }
+                ],
+                mistakesEn: 'Letting the unsupported hip drop downward during the lift.',
+                mistakesZh: '抬臀時懸空側的骨盆向下掉歪斜。'
+            },
+            {
+                id: 'block-7', en: 'Block-Supported Spine Twist', zh: '坐磚脊椎延長精準扭轉',
+                equip: 'block', equipLabel: 'Yoga Block 瑜伽磚', focus: 'back', focusLabel: 'Back & Posture 美背體態',
+                pose: 'seated_block_twist', dur: 45, reps: '6 twists per side',
+                musclesEn: 'Thoracic Rotators · Obliques · Pelvic Alignment',
+                musclesZh: '胸椎旋轉肌群 · 腹斜肌 · 骨盆垂直對齊',
+                breathEn: 'Inhale grow taller off block; exhale twist ribs twice; inhale center',
+                breathZh: '吸氣坐於磚上拉長脊椎；吐氣肋骨帶動扭轉兩拍；吸氣回正',
+                steps: [
+                    { en: 'Sit atop a flat Yoga Block to elevate pelvis and free tight hamstrings; extend legs together.', zh: '坐在平放的瑜伽磚上墊高骨盆（釋放大腿後側緊繃），雙腿併攏向前伸直。' },
+                    { en: 'Open arms into a wide T-shape with palms down and shoulders relaxed.', zh: '雙臂向兩側平舉打開成 T 字型、掌心朝下，肩膀放鬆下沉。' },
+                    { en: 'Inhale lengthen crown upward; exhale rotate ribs right (pulse-pulse) keeping heels aligned; switch.', zh: '吸氣頭頂向上延伸拉長；吐氣肋骨帶動向右扭轉兩拍並保持雙腳跟對齊，回正換邊。' }
+                ],
+                mistakesEn: 'Letting arms swing past shoulder plane instead of moving torso and arms as one unit.',
+                mistakesZh: '雙手手臂向後甩超過肩線，應保持雙臂與胸廓成一個整體旋轉。'
+            }
+        ];
+
+        /* =========================================================
+           2. PRESET ROUTINES
+           ========================================================= */
+        const PRESETS = [
+            {
+                id: 'preset-ball-glutes',
+                en: 'Pilates Ball & Glute Sculpt (25m)',
+                zh: '普拉提小球與臀腿核心緊緻課表',
+                items: [
+                    { id: 'ball-1', dur: 60 },
+                    { id: 'ball-4', dur: 45 },
+                    { id: 'ball-2', dur: 60 },
+                    { id: 'ball-3', dur: 45 },
+                    { id: 'ball-6', dur: 60 },
+                    { id: 'ball-5', dur: 45 },
+                    { id: 'ball-7', dur: 60 }
+                ]
+            },
+            {
+                id: 'preset-reformer',
+                en: 'Gym Reformer-Free Full Flow (30m)',
+                zh: '無器械區 Reformer 經典動作模擬全流',
+                items: [
+                    { id: 'mat-1', dur: 45 },
+                    { id: 'mat-2', dur: 60 },
+                    { id: 'band-1', dur: 60 },
+                    { id: 'band-2', dur: 60 },
+                    { id: 'db-1', dur: 45 },
+                    { id: 'db-2', dur: 45 },
+                    { id: 'db-3', dur: 45 },
+                    { id: 'roller-5', dur: 45 },
+                    { id: 'band-7', dur: 60 }
+                ]
+            },
+            {
+                id: 'preset-roller',
+                en: 'Foam Roller Core & Spine Release (20m)',
+                zh: '滾筒深層核心與脊椎放鬆課表',
+                items: [
+                    { id: 'roller-1', dur: 60 },
+                    { id: 'roller-2', dur: 60 },
+                    { id: 'roller-3', dur: 60 },
+                    { id: 'roller-5', dur: 45 },
+                    { id: 'roller-4', dur: 60 },
+                    { id: 'roller-7', dur: 60 }
+                ]
+            },
+            {
+                id: 'preset-posture',
+                en: 'Posture & Desk Shoulder Reset (15m)',
+                zh: '美背開胸與肩頸釋放伸展',
+                items: [
+                    { id: 'block-3', dur: 60 },
+                    { id: 'roller-1', dur: 60 },
+                    { id: 'roller-4', dur: 60 },
+                    { id: 'band-3', dur: 45 },
+                    { id: 'roller-7', dur: 60 }
+                ]
+            }
+        ];
+
+        /* =========================================================
+           3. TWO-PANEL (A -> B) VECTOR FITNESS ILLUSTRATION ENGINE
+              Renders clean contoured athletic figures (coral top,
+              light-grey leggings, red sneakers, hair, knees, elbows)
+              with circled (A) & (B) badges, arrows, and props.
+           ========================================================= */
+        const DEG = Math.PI / 180;
+        const SEG = { torso: 30, neckHead: 10, upperArm: 16, forearm: 15, thigh: 23, shin: 21, foot: 8 };
+
+        // Pose definitions matching user's A -> B reference style
+        const POSE_LIBRARY = {
+            supine_imprint: {
+                A: { px: 68, py: 86, torsoA: -2, headA: -4, shA: 10, elA: 4, thA: -135, knA: -42, ftA: 0, arrow: 'down_pelvis', prop: 'none' },
+                B: { px: 68, py: 85, torsoA: -4, headA: -5, shA: 10, elA: 4, thA: -133, knA: -44, ftA: 0, arrow: 'hold_pelvis', prop: 'none' }
+            },
+            supine_hundred: {
+                A: { px: 70, py: 85, torsoA: -26, headA: -34, shA: 175, elA: 175, thA: -132, knA: -132, ftA: -145, arrow: 'pump_up', prop: 'none' },
+                B: { px: 70, py: 85, torsoA: -26, headA: -34, shA: 158, elA: 158, thA: -132, knA: -132, ftA: -145, arrow: 'pump_down', prop: 'none' }
+            },
+            supine_rollup: {
+                A: { px: 70, py: 86, torsoA: 0, headA: 0, shA: -95, elA: -95, thA: 180, knA: 180, ftA: -95, arrow: 'up_torso', prop: 'none' },
+                B: { px: 70, py: 86, torsoA: -130, headA: -145, shA: -162, elA: -168, thA: 180, knA: 180, ftA: -95, arrow: 'forward_reach', prop: 'none' }
+            },
+            supine_leg_switch: {
+                A: { px: 72, py: 85, torsoA: -26, headA: -34, shA: 162, elA: 140, thA: -86, knA: -172, ftA: 175, thB: -148, knB: -148, ftB: -160, arrow: 'switch', prop: 'none' },
+                B: { px: 72, py: 85, torsoA: -26, headA: -34, shA: 162, elA: 140, thA: -148, knA: -148, ftA: -160, thB: -86, knB: -172, ftB: 175, arrow: 'switch', prop: 'none' }
+            },
+            supine_bridge: {
+                A: { px: 66, py: 86, torsoA: 0, headA: 0, shA: 180, elA: 180, thA: -135, knA: -42, ftA: 0, arrow: 'up_hip', prop: 'none' },
+                B: { px: 66, py: 70, torsoA: -24, headA: 0, shA: 180, elA: 180, thA: -158, knA: -52, ftA: 0, arrow: 'down_hip', prop: 'none' }
+            },
+            prone_swan: {
+                A: { px: 68, py: 87, torsoA: -3, headA: -3, shA: 35, elA: -15, thA: 180, knA: 180, ftA: 175, arrow: 'up_chest', prop: 'none' },
+                B: { px: 68, py: 87, torsoA: -34, headA: -42, shA: 68, elA: 35, thA: 180, knA: 180, ftA: 175, arrow: 'down_chest', prop: 'none' }
+            },
+            seated_stretch: {
+                A: { px: 82, py: 86, torsoA: -88, headA: -88, shA: 180, elA: 180, thA: 180, knA: 180, ftA: -95, arrow: 'forward_reach', prop: 'none' },
+                B: { px: 82, py: 86, torsoA: -135, headA: -155, shA: -172, elA: -175, thA: 180, knA: 180, ftA: -95, arrow: 'up_torso', prop: 'none' }
+            },
+
+            // Foam Roller Poses
+            supine_roller_angels: {
+                A: { px: 70, py: 80, torsoA: 0, headA: 0, shA: 175, elA: 175, thA: -132, knA: -44, ftA: 0, arrow: 'up_arm', prop: 'roller_spine' },
+                B: { px: 70, py: 80, torsoA: 0, headA: 0, shA: -12, elA: -8, thA: -132, knA: -44, ftA: 0, arrow: 'down_arm', prop: 'roller_spine' }
+            },
+            supine_roller_deadbug: {
+                A: { px: 70, py: 80, torsoA: 0, headA: 0, shA: -90, elA: -90, thA: -132, knA: -44, ftA: 0, thB: -90, knB: -180, ftB: -175, arrow: 'switch', prop: 'roller_spine' },
+                B: { px: 70, py: 80, torsoA: 0, headA: 0, shA: -90, elA: -90, thA: -90, knA: -180, ftA: -175, thB: -132, knB: -44, ftB: 0, arrow: 'switch', prop: 'roller_spine' }
+            },
+            supine_roller_bridge: {
+                A: { px: 68, py: 86, torsoA: 0, headA: 0, shA: 180, elA: 180, thA: -135, knA: -48, ftA: 0, arrow: 'up_hip', prop: 'roller_foot' },
+                B: { px: 68, py: 69, torsoA: -24, headA: 0, shA: 180, elA: 180, thA: -162, knA: -56, ftA: 0, arrow: 'down_hip', prop: 'roller_foot' }
+            },
+            supine_roller_thoracic: {
+                A: { px: 68, py: 86, torsoA: -22, headA: -26, shA: -60, elA: 165, thA: -135, knA: -42, ftA: 0, arrow: 'down_chest', prop: 'roller_thoracic' },
+                B: { px: 68, py: 86, torsoA: 8, headA: 16, shA: -25, elA: -160, thA: -135, knA: -42, ftA: 0, arrow: 'up_chest', prop: 'roller_thoracic' }
+            },
+            plank_roller_tuck: {
+                A: { px: 70, py: 58, torsoA: -10, headA: -10, shA: 86, elA: 86, thA: 168, knA: 168, ftA: 130, arrow: 'forward_knee', prop: 'roller_shin' },
+                B: { px: 68, py: 54, torsoA: -16, headA: -12, shA: 86, elA: 86, thA: 112, knA: 185, ftA: 145, arrow: 'back_knee', prop: 'roller_shin' }
+            },
+            seated_roller_twist: {
+                A: { px: 80, py: 86, torsoA: -88, headA: -88, shA: -165, elA: -155, thA: 180, knA: 180, ftA: -95, arrow: 'twist', prop: 'roller_hands' },
+                B: { px: 80, py: 86, torsoA: -94, headA: -96, shA: -145, elA: -120, thA: 180, knA: 180, ftA: -95, arrow: 'twist', prop: 'roller_hands' }
+            },
+            seated_roller_mermaid: {
+                A: { px: 78, py: 86, torsoA: -90, headA: -90, shA: -90, elA: -95, thA: 168, knA: 25, ftA: 20, thB: -165, knB: -35, ftB: -35, arrow: 'side_arc', prop: 'roller_side' },
+                B: { px: 78, py: 86, torsoA: -124, headA: -130, shA: -138, elA: -148, thA: 168, knA: 25, ftA: 20, thB: -165, knB: -35, ftB: -35, arrow: 'up_torso', prop: 'roller_side' }
+            },
+
+            // Pilates Ball Poses (Matches Reference Photo: A = supine knees bent w/ blue ball, B = bridge lifted w/ blue ball)
+            supine_ball_bridge: {
+                A: { px: 66, py: 86, torsoA: 0, headA: 0, shA: 180, elA: 180, thA: -135, knA: -42, ftA: 0, arrow: 'up_hip', prop: 'ball_knees' },
+                B: { px: 66, py: 70, torsoA: -24, headA: 0, shA: 180, elA: 180, thA: -158, knA: -52, ftA: 0, arrow: 'down_hip', prop: 'ball_knees' }
+            },
+            seated_ball_c_curve: {
+                A: { px: 80, py: 86, torsoA: -82, headA: -84, shA: 180, elA: 180, thA: -135, knA: -42, ftA: 0, arrow: 'back_curl', prop: 'ball_back' },
+                B: { px: 78, py: 86, torsoA: -48, headA: -55, shA: 175, elA: 175, thA: -135, knA: -42, ftA: 0, arrow: 'up_torso', prop: 'ball_back' }
+            },
+            supine_ball_teaser: {
+                A: { px: 72, py: 86, torsoA: -12, headA: -14, shA: -125, elA: -125, thA: -130, knA: -130, ftA: -145, arrow: 'up_torso', prop: 'ball_knees' },
+                B: { px: 72, py: 86, torsoA: -56, headA: -58, shA: -142, elA: -142, thA: -130, knA: -130, ftA: -145, arrow: 'down_chest', prop: 'ball_knees' }
+            },
+            supine_ball_pulse: {
+                A: { px: 70, py: 86, torsoA: 0, headA: 0, shA: 180, elA: 180, thA: -92, knA: -92, ftA: -175, thB: -86, knB: -86, ftB: -175, arrow: 'squeeze', prop: 'ball_ankles' },
+                B: { px: 70, py: 86, torsoA: 0, headA: 0, shA: 180, elA: 180, thA: -90, knA: -90, ftA: -175, thB: -90, knB: -90, ftB: -175, arrow: 'squeeze', prop: 'ball_ankles' }
+            },
+            prone_ball_swan: {
+                A: { px: 66, py: 87, torsoA: -4, headA: -4, shA: -10, elA: -5, thA: 180, knA: 180, ftA: 175, arrow: 'up_chest', prop: 'ball_hands' },
+                B: { px: 66, py: 87, torsoA: -34, headA: -40, shA: 18, elA: 12, thA: 180, knA: 180, ftA: 175, arrow: 'down_chest', prop: 'ball_hands' }
+            },
+            supine_ball_pass: {
+                A: { px: 72, py: 85, torsoA: -26, headA: -34, shA: 165, elA: 155, thA: -86, knA: -172, ftA: 175, thB: -145, knB: -145, ftB: -160, arrow: 'switch', prop: 'ball_hands' },
+                B: { px: 72, py: 85, torsoA: -26, headA: -34, shA: 165, elA: 155, thA: -145, knA: -145, ftA: -160, thB: -86, knB: -172, ftB: 175, arrow: 'switch', prop: 'ball_hands' }
+            },
+            sidelying_ball_lift: {
+                A: { px: 72, py: 86, torsoA: -2, headA: -2, shA: 0, elA: 5, thA: 180, knA: 180, ftA: -120, arrow: 'up_leg', prop: 'ball_ankles' },
+                B: { px: 72, py: 86, torsoA: -4, headA: -4, shA: 0, elA: 5, thA: -158, knA: -158, ftA: -120, arrow: 'down_leg', prop: 'ball_ankles' }
+            },
+
+            // Resistance Band Poses
+            supine_band_circles: {
+                A: { px: 74, py: 86, torsoA: 0, headA: 0, shA: 175, elA: 180, thA: -92, knA: -92, ftA: -175, arrow: 'down_leg', prop: 'band_feet' },
+                B: { px: 74, py: 86, torsoA: 0, headA: 0, shA: 175, elA: 180, thA: -135, knA: -135, ftA: -165, arrow: 'up_leg', prop: 'band_feet' }
+            },
+            supine_band_frog: {
+                A: { px: 74, py: 86, torsoA: 0, headA: 0, shA: 175, elA: 180, thA: -98, knA: -176, ftA: 175, arrow: 'forward_press', prop: 'band_feet' },
+                B: { px: 74, py: 86, torsoA: 0, headA: 0, shA: 175, elA: 180, thA: -136, knA: -136, ftA: -165, arrow: 'back_knee', prop: 'band_feet' }
+            },
+            seated_band_row: {
+                A: { px: 82, py: 86, torsoA: -88, headA: -88, shA: -175, elA: -175, thA: 180, knA: 180, ftA: -95, arrow: 'pull_back', prop: 'band_row' },
+                B: { px: 82, py: 86, torsoA: -88, headA: -88, shA: 62, elA: -172, thA: 180, knA: 180, ftA: -95, arrow: 'forward_reach', prop: 'band_row' }
+            },
+            supine_band_teaser: {
+                A: { px: 74, py: 86, torsoA: -8, headA: -10, shA: -135, elA: -135, thA: -134, knA: -134, ftA: -155, arrow: 'up_torso', prop: 'band_feet' },
+                B: { px: 74, py: 86, torsoA: -54, headA: -56, shA: -145, elA: -145, thA: -134, knA: -134, ftA: -155, arrow: 'down_chest', prop: 'band_feet' }
+            },
+            sidelying_band_press: {
+                A: { px: 74, py: 86, torsoA: -2, headA: -2, shA: 120, elA: 175, thA: -115, knA: 175, ftA: -110, thB: -125, knB: 45, ftB: 45, arrow: 'forward_press', prop: 'band_topfoot' },
+                B: { px: 74, py: 86, torsoA: -2, headA: -2, shA: 120, elA: 175, thA: -174, knA: -174, ftA: -110, thB: -125, knB: 45, ftB: 45, arrow: 'back_knee', prop: 'band_topfoot' }
+            },
+            kneeling_band_pulldown: {
+                A: { px: 78, py: 66, torsoA: -90, headA: -90, shA: -94, elA: -86, thA: 90, knA: 0, ftA: 0, arrow: 'down_arm', prop: 'band_hands' },
+                B: { px: 78, py: 66, torsoA: -90, headA: -90, shA: 15, elA: -78, thA: 90, knA: 0, ftA: 0, arrow: 'up_arm', prop: 'band_hands' }
+            },
+            supine_band_stretch: {
+                A: { px: 74, py: 86, torsoA: 0, headA: 0, shA: 135, elA: 170, thA: -94, knA: -94, ftA: -175, thB: 180, knB: 180, ftB: -95, arrow: 'pull_back', prop: 'band_topfoot' },
+                B: { px: 74, py: 86, torsoA: 0, headA: 0, shA: 145, elA: 175, thA: -72, knA: -72, ftA: -165, thB: 180, knB: 180, ftB: -95, arrow: 'hold_pelvis', prop: 'band_topfoot' }
+            },
+
+            // Dumbbell Poses
+            kneeling_db_hug: {
+                A: { px: 78, py: 66, torsoA: -90, headA: -90, shA: -155, elA: -172, thA: 90, knA: 0, ftA: 0, arrow: 'pull_back', prop: 'dumbbells' },
+                B: { px: 78, py: 66, torsoA: -90, headA: -90, shA: -82, elA: -102, thA: 90, knA: 0, ftA: 0, arrow: 'forward_reach', prop: 'dumbbells' }
+            },
+            kneeling_db_expansion: {
+                A: { px: 78, py: 66, torsoA: -90, headA: -90, shA: 92, elA: 92, thA: 90, knA: 0, ftA: 0, arrow: 'pull_back', prop: 'dumbbells' },
+                B: { px: 78, py: 66, torsoA: -90, headA: -90, shA: 55, elA: 55, thA: 90, knA: 0, ftA: 0, arrow: 'forward_reach', prop: 'dumbbells' }
+            },
+            kneeling_db_tray: {
+                A: { px: 78, py: 66, torsoA: -90, headA: -90, shA: 82, elA: 178, thA: 90, knA: 0, ftA: 0, arrow: 'forward_reach', prop: 'dumbbells' },
+                B: { px: 78, py: 66, torsoA: -90, headA: -90, shA: -175, elA: -178, thA: 90, knA: 0, ftA: 0, arrow: 'pull_back', prop: 'dumbbells' }
+            },
+            supine_db_crisscross: {
+                A: { px: 72, py: 85, torsoA: -28, headA: -36, shA: -120, elA: -155, thA: -86, knA: -172, ftA: 175, thB: -146, knB: -146, ftB: -160, arrow: 'twist', prop: 'dumbbells' },
+                B: { px: 72, py: 85, torsoA: -28, headA: -36, shA: -120, elA: -155, thA: -146, knA: -146, ftA: -160, thB: -86, knB: -172, ftB: 175, arrow: 'twist', prop: 'dumbbells' }
+            },
+            standing_db_sumo: {
+                A: { px: 78, py: 52, torsoA: -90, headA: -90, shA: 95, elA: 95, thA: 112, knA: 78, ftA: 165, thB: 68, knB: 102, ftB: 15, arrow: 'down_hip', prop: 'dumbbells' },
+                B: { px: 78, py: 62, torsoA: -90, headA: -90, shA: 95, elA: 95, thA: 145, knA: 72, ftA: 165, thB: 35, knB: 108, ftB: 15, arrow: 'up_hip', prop: 'dumbbells' }
+            },
+            standing_db_kickback: {
+                A: { px: 82, py: 52, torsoA: -140, headA: -142, shA: 42, elA: 132, thA: 82, knA: 96, ftA: 180, arrow: 'pull_back', prop: 'dumbbells' },
+                B: { px: 82, py: 52, torsoA: -140, headA: -142, shA: 42, elA: 42, thA: 82, knA: 96, ftA: 180, arrow: 'down_arm', prop: 'dumbbells' }
+            },
+            seated_db_saw: {
+                A: { px: 82, py: 86, torsoA: -88, headA: -88, shA: -175, elA: -175, thA: 180, knA: 180, ftA: -95, arrow: 'forward_reach', prop: 'dumbbells' },
+                B: { px: 82, py: 86, torsoA: -132, headA: -148, shA: -168, elA: -168, thA: 180, knA: 180, ftA: -95, arrow: 'up_torso', prop: 'dumbbells' }
+            },
+
+            // Yoga Block Poses
+            supine_block_hundred: {
+                A: { px: 70, py: 85, torsoA: -26, headA: -34, shA: 175, elA: 175, thA: -132, knA: -132, ftA: -145, arrow: 'pump_up', prop: 'block_knees' },
+                B: { px: 70, py: 85, torsoA: -26, headA: -34, shA: 158, elA: 158, thA: -132, knA: -132, ftA: -145, arrow: 'pump_down', prop: 'block_knees' }
+            },
+            standing_block_lunge: {
+                A: { px: 78, py: 50, torsoA: -90, headA: -90, shA: 118, elA: 118, thA: 120, knA: 85, ftA: 180, thB: 60, knB: 65, ftB: 165, arrow: 'down_hip', prop: 'block_floor' },
+                B: { px: 78, py: 61, torsoA: -90, headA: -90, shA: 112, elA: 108, thA: 168, knA: 86, ftA: 180, thB: 82, knB: 12, ftB: 120, arrow: 'up_hip', prop: 'block_floor' }
+            },
+            supine_block_opener: {
+                A: { px: 68, py: 86, torsoA: -14, headA: -6, shA: -125, elA: -175, thA: -135, knA: -42, ftA: 0, arrow: 'down_chest', prop: 'block_thoracic' },
+                B: { px: 68, py: 86, torsoA: -16, headA: -6, shA: -95, elA: -155, thA: -135, knA: -42, ftA: 0, arrow: 'hold_pelvis', prop: 'block_thoracic' }
+            },
+            seated_block_boat: {
+                A: { px: 78, py: 86, torsoA: -58, headA: -62, shA: -175, elA: -175, thA: -125, knA: -178, ftA: 170, arrow: 'squeeze', prop: 'block_knees' },
+                B: { px: 78, py: 86, torsoA: -54, headA: -58, shA: -172, elA: -172, thA: -122, knA: -178, ftA: 170, arrow: 'hold_pelvis', prop: 'block_knees' }
+            },
+            plank_block_pushup: {
+                A: { px: 82, py: 58, torsoA: -14, headA: -14, shA: 92, elA: 92, thA: 166, knA: 166, ftA: 110, arrow: 'down_chest', prop: 'block_hands' },
+                B: { px: 82, py: 70, torsoA: -6, headA: -6, shA: 32, elA: 115, thA: 174, knA: 174, ftA: 110, arrow: 'up_chest', prop: 'block_hands' }
+            },
+            supine_block_single_bridge: {
+                A: { px: 68, py: 86, torsoA: 0, headA: 0, shA: 180, elA: 180, thA: -135, knA: -46, ftA: 0, thB: -90, knB: -90, ftB: -175, arrow: 'up_hip', prop: 'block_foot' },
+                B: { px: 68, py: 68, torsoA: -26, headA: 0, shA: 180, elA: 180, thA: -162, knA: -56, ftA: 0, thB: -90, knB: -90, ftB: -175, arrow: 'down_hip', prop: 'block_foot' }
+            },
+            seated_block_twist: {
+                A: { px: 80, py: 80, torsoA: -88, headA: -88, shA: -168, elA: -168, thA: 174, knA: 180, ftA: -95, arrow: 'twist', prop: 'block_seat' },
+                B: { px: 80, py: 80, torsoA: -94, headA: -96, shA: -135, elA: -115, thA: 174, knA: 180, ftA: -95, arrow: 'twist', prop: 'block_seat' }
+            }
+        };
+
+        // Helper to draw directional arrow matching reference style
+        function renderArrowSVG(arrowType, px, py, sx, sy) {
+            const c = '#3D4856';
+            switch (arrowType) {
+                case 'up_hip':
+                    return `<g stroke="${c}" stroke-width="1.3" fill="none">
+                        <line x1="${px + 12}" y1="${py - 18}" x2="${px + 12}" y2="${py - 34}"/>
+                        <polyline points="${px + 9},${py - 30} ${px + 12},${py - 34} ${px + 15},${py - 30}"/>
+                    </g>`;
+                case 'down_hip':
+                    return `<g stroke="${c}" stroke-width="1.3" fill="none">
+                        <line x1="${px + 12}" y1="${py - 28}" x2="${px + 12}" y2="${py - 12}"/>
+                        <polyline points="${px + 9},${py - 16} ${px + 12},${py - 12} ${px + 15},${py - 16}"/>
+                    </g>`;
+                case 'up_torso':
+                case 'up_chest':
+                    return `<g stroke="${c}" stroke-width="1.3" fill="none">
+                        <path d="M ${sx + 4} ${sy - 14} Q ${sx + 14} ${sy - 24} ${sx + 22} ${sy - 18}"/>
+                        <polyline points="${sx + 18},${sy - 20} ${sx + 22},${sy - 18} ${sx + 20},${sy - 14}"/>
+                    </g>`;
+                case 'down_chest':
+                    return `<g stroke="${c}" stroke-width="1.3" fill="none">
+                        <line x1="${sx + 6}" y1="${sy - 22}" x2="${sx + 6}" y2="${sy - 8}"/>
+                        <polyline points="${sx + 3},${sy - 12} ${sx + 6},${sy - 8} ${sx + 9},${sy - 12}"/>
+                    </g>`;
+                case 'forward_reach':
+                case 'forward_press':
+                case 'forward_knee':
+                    return `<g stroke="${c}" stroke-width="1.3" fill="none">
+                        <line x1="${px + 26}" y1="${py - 22}" x2="${px + 42}" y2="${py - 22}"/>
+                        <polyline points="${px + 38},${py - 25} ${px + 42},${py - 22} ${px + 38},${py - 19}"/>
+                    </g>`;
+                case 'pull_back':
+                case 'back_knee':
+                case 'back_curl':
+                    return `<g stroke="${c}" stroke-width="1.3" fill="none">
+                        <line x1="${px + 20}" y1="${py - 24}" x2="${px + 4}" y2="${py - 24}"/>
+                        <polyline points="${px + 8},${py - 27} ${px + 4},${py - 24} ${px + 8},${py - 21}"/>
+                    </g>`;
+                case 'up_arm':
+                case 'up_leg':
+                    return `<g stroke="${c}" stroke-width="1.3" fill="none">
+                        <line x1="${px + 34}" y1="${py - 14}" x2="${px + 34}" y2="${py - 30}"/>
+                        <polyline points="${px + 31},${py - 26} ${px + 34},${py - 30} ${px + 37},${py - 26}"/>
+                    </g>`;
+                case 'down_arm':
+                case 'down_leg':
+                    return `<g stroke="${c}" stroke-width="1.3" fill="none">
+                        <line x1="${px + 34}" y1="${py - 30}" x2="${px + 34}" y2="${py - 14}"/>
+                        <polyline points="${px + 31},${py - 18} ${px + 34},${py - 14} ${px + 37},${py - 18}"/>
+                    </g>`;
+                case 'twist':
+                case 'switch':
+                    return `<g stroke="${c}" stroke-width="1.3" fill="none">
+                        <path d="M ${sx + 10} ${sy - 14} C ${sx + 20} ${sy - 20}, ${sx + 28} ${sy - 14}, ${sx + 24} ${sy - 6}"/>
+                        <polyline points="${sx + 21},${sy - 9} ${sx + 24},${sy - 6} ${sx + 27},${sy - 9}"/>
+                    </g>`;
+                default:
+                    return `<g stroke="${c}" stroke-width="1.3" fill="none">
+                        <line x1="${px + 12}" y1="${py - 16}" x2="${px + 12}" y2="${py - 28}"/>
+                        <polyline points="${px + 9},${py - 24} ${px + 12},${py - 28} ${px + 15},${py - 24}"/>
+                    </g>`;
+            }
+        }
+
+        // Renders a single contoured anatomical figure (A or B) inside a 160x115 coordinate space
+        function renderSinglePanelFigure(pose, panelLabel, offsetX) {
+            const px = pose.px;
+            const py = pose.py;
+            const torsoA = pose.torsoA * DEG;
+            const headA = pose.headA * DEG;
+            const shA = pose.shA * DEG;
+            const elA = pose.elA * DEG;
+
+            const thA = pose.thA * DEG;
+            const knA = pose.knA * DEG;
+            const ftA = pose.ftA * DEG;
+
+            const thB = (pose.thB !== undefined ? pose.thB : pose.thA - 5) * DEG;
+            const knB = (pose.knB !== undefined ? pose.knB : pose.knA - 3) * DEG;
+            const ftB = (pose.ftB !== undefined ? pose.ftB : pose.ftA) * DEG;
+
+            // Solved joint positions
+            const sx = px + SEG.torso * Math.cos(torsoA);
+            const sy = py + SEG.torso * Math.sin(torsoA);
+            const hx = sx + SEG.neckHead * Math.cos(headA);
+            const hy = sy + SEG.neckHead * Math.sin(headA);
+
+            const ex = sx + SEG.upperArm * Math.cos(shA);
+            const ey = sy + SEG.upperArm * Math.sin(shA);
+            const hnx = ex + SEG.forearm * Math.cos(elA);
+            const hny = ey + SEG.forearm * Math.sin(elA);
+
+            const kx1 = px + SEG.thigh * Math.cos(thA);
+            const ky1 = py + SEG.thigh * Math.sin(thA);
+            const ax1 = kx1 + SEG.shin * Math.cos(knA);
+            const ay1 = ky1 + SEG.shin * Math.sin(knA);
+            const tx1 = ax1 + SEG.foot * Math.cos(ftA);
+            const ty1 = ay1 + SEG.foot * Math.sin(ftA);
+
+            const kx2 = px + SEG.thigh * Math.cos(thB);
+            const ky2 = py + SEG.thigh * Math.sin(thB);
+            const ax2 = kx2 + SEG.shin * Math.cos(knB);
+            const ay2 = ky2 + SEG.shin * Math.sin(knB);
+            const tx2 = ax2 + SEG.foot * Math.cos(ftB);
+            const ty2 = ay2 + SEG.foot * Math.sin(ftB);
+
+            // Midpoint of torso for Coral/Terracotta athletic crop top
+            const mx = px + (sx - px) * 0.45;
+            const my = py + (sy - py) * 0.45;
+
+            // Prop graphics (Blue Pilates Ball, Sage Foam Roller, Coral Band, Dark Dumbbells, Sand Block)
+            let propBack = '';
+            let propFront = '';
+
+            switch (pose.prop) {
+                case 'ball_knees':
+                    // Blue mini fitness ball wedged between thighs/knees (matching user reference!)
+                    propBack = `<circle cx="${kx1 + 4}" cy="${ky1 + 5}" r="7.5" fill="#4A90E2" stroke="#3D4856" stroke-width="1.1"/>`;
+                    break;
+                case 'ball_ankles':
+                    propBack = `<circle cx="${ax1}" cy="${ay1}" r="6.8" fill="#4A90E2" stroke="#3D4856" stroke-width="1.1"/>`;
+                    break;
+                case 'ball_back':
+                    propBack = `<circle cx="${px + 10}" cy="82" r="7.5" fill="#4A90E2" stroke="#3D4856" stroke-width="1.1"/>`;
+                    break;
+                case 'ball_hands':
+                    propFront = `<circle cx="${hnx}" cy="${hny + 2}" r="7" fill="#4A90E2" stroke="#3D4856" stroke-width="1.1"/>`;
+                    break;
+                case 'roller_spine':
+                    propBack = `<rect x="${px - 4}" y="84" width="${SEG.torso + 16}" height="7" rx="3.5" fill="#5C7A67" stroke="#3D4856" stroke-width="1"/>`;
+                    break;
+                case 'roller_foot':
+                    propBack = `<circle cx="${ax1}" cy="85" r="6.5" fill="#5C7A67" stroke="#3D4856" stroke-width="1"/>`;
+                    break;
+                case 'roller_thoracic':
+                    propBack = `<circle cx="${px + 18}" cy="85" r="6.5" fill="#5C7A67" stroke="#3D4856" stroke-width="1"/>`;
+                    break;
+                case 'roller_shin':
+                    propBack = `<circle cx="${ax1}" cy="85" r="6.5" fill="#5C7A67" stroke="#3D4856" stroke-width="1"/>`;
+                    break;
+                case 'roller_hands':
+                    propFront = `<circle cx="${hnx}" cy="${hny}" r="6.5" fill="#5C7A67" stroke="#3D4856" stroke-width="1"/>`;
+                    break;
+                case 'roller_side':
+                    propBack = `<circle cx="${px - 32}" cy="85" r="6.5" fill="#5C7A67" stroke="#3D4856" stroke-width="1"/>`;
+                    break;
+                case 'band_feet':
+                case 'band_row':
+                case 'band_topfoot':
+                    propFront = `<line x1="${hnx}" y1="${hny}" x2="${ax1}" y2="${ay1}" stroke="#E06A4E" stroke-width="2.2" stroke-linecap="round"/>`;
+                    break;
+                case 'dumbbells':
+                    propFront = `<g transform="translate(${hnx}, ${hny})">
+                        <rect x="-4.5" y="-1.5" width="9" height="3" rx="1" fill="#3D4856"/>
+                        <circle cx="-5" cy="0" r="3" fill="#4A90E2" stroke="#3D4856" stroke-width="0.9"/>
+                        <circle cx="5" cy="0" r="3" fill="#4A90E2" stroke="#3D4856" stroke-width="0.9"/>
+                    </g>`;
+                    break;
+                case 'block_knees':
+                    propFront = `<rect x="${kx1 - 5}" y="${ky1 - 3}" width="10" height="7" rx="1.8" fill="#D5B88C" stroke="#3D4856" stroke-width="1"/>`;
+                    break;
+                case 'block_floor':
+                    propBack = `<rect x="${ax1 - 12}" y="79" width="11" height="12" rx="1.8" fill="#D5B88C" stroke="#3D4856" stroke-width="1"/>`;
+                    break;
+                case 'block_thoracic':
+                    propBack = `<rect x="${px + 12}" y="83" width="13" height="7" rx="1.5" fill="#D5B88C" stroke="#3D4856" stroke-width="1"/>
+                                <rect x="${sx + 3}" y="85" width="11" height="5" rx="1.5" fill="#D5B88C" stroke="#3D4856" stroke-width="1"/>`;
+                    break;
+                case 'block_hands':
+                    propBack = `<rect x="${hnx - 6}" y="83" width="12" height="8" rx="1.8" fill="#D5B88C" stroke="#3D4856" stroke-width="1"/>`;
+                    break;
+                case 'block_foot':
+                    propBack = `<rect x="${ax1 - 6}" y="84" width="12" height="7" rx="1.8" fill="#D5B88C" stroke="#3D4856" stroke-width="1"/>`;
+                    break;
+                case 'block_seat':
+                    propBack = `<rect x="${px - 7}" y="83" width="14" height="8" rx="1.8" fill="#D5B88C" stroke="#3D4856" stroke-width="1"/>`;
+                    break;
+            }
+
+            const outline = '#3D4856';
+
+            return `
+                <g transform="translate(${offsetX}, 0)">
+                    <!-- Circled (A) / (B) Reference Badge -->
+                    <circle cx="24" cy="20" r="11.5" fill="#FFFFFF" stroke="#475569" stroke-width="1.4"/>
+                    <text x="24" y="24.2" text-anchor="middle" font-size="12.5" font-weight="800" fill="#475569" font-family="sans-serif">${panelLabel}</text>
+
+                    <!-- Subtle Mat Line -->
+                    <line x1="16" y1="92" x2="146" y2="92" stroke="#E2DDD5" stroke-width="2" stroke-linecap="round"/>
+
+                    <!-- Directional Movement Arrow -->
+                    ${renderArrowSVG(pose.arrow, px, py, sx, sy)}
+
+                    <!-- Back Leg (Light Grey Leggings + Coral Sneaker) -->
+                    <g>
+                        <line x1="${px.toFixed(1)}" y1="${py.toFixed(1)}" x2="${kx2.toFixed(1)}" y2="${ky2.toFixed(1)}" stroke="${outline}" stroke-width="8.5" stroke-linecap="round"/>
+                        <line x1="${px.toFixed(1)}" y1="${py.toFixed(1)}" x2="${kx2.toFixed(1)}" y2="${ky2.toFixed(1)}" stroke="#D6DCE5" stroke-width="6.5" stroke-linecap="round"/>
+                        <line x1="${kx2.toFixed(1)}" y1="${ky2.toFixed(1)}" x2="${ax2.toFixed(1)}" y2="${ay2.toFixed(1)}" stroke="${outline}" stroke-width="7.2" stroke-linecap="round"/>
+                        <line x1="${kx2.toFixed(1)}" y1="${ky2.toFixed(1)}" x2="${ax2.toFixed(1)}" y2="${ay2.toFixed(1)}" stroke="#D6DCE5" stroke-width="5.2" stroke-linecap="round"/>
+                        <line x1="${ax2.toFixed(1)}" y1="${ay2.toFixed(1)}" x2="${tx2.toFixed(1)}" y2="${ty2.toFixed(1)}" stroke="${outline}" stroke-width="5.5" stroke-linecap="round"/>
+                        <line x1="${ax2.toFixed(1)}" y1="${ay2.toFixed(1)}" x2="${tx2.toFixed(1)}" y2="${ty2.toFixed(1)}" stroke="#E06A4E" stroke-width="3.6" stroke-linecap="round"/>
+                    </g>
+
+                    ${propBack}
+
+                    <!-- Hair Bun & Head -->
+                    <circle cx="${(hx - 4 * Math.cos(headA)).toFixed(1)}" cy="${(hy - 4 * Math.sin(headA) + 2).toFixed(1)}" r="4.8" fill="#E6C39C" stroke="${outline}" stroke-width="1"/>
+                    <circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="6.4" fill="#F2D2B6" stroke="${outline}" stroke-width="1.1"/>
+
+                    <!-- Torso: Midriff Skin + Coral Athletic Top -->
+                    <line x1="${px.toFixed(1)}" y1="${py.toFixed(1)}" x2="${mx.toFixed(1)}" y2="${my.toFixed(1)}" stroke="${outline}" stroke-width="10.2" stroke-linecap="round"/>
+                    <line x1="${px.toFixed(1)}" y1="${py.toFixed(1)}" x2="${mx.toFixed(1)}" y2="${my.toFixed(1)}" stroke="#F2D2B6" stroke-width="8.2" stroke-linecap="round"/>
+                    <line x1="${mx.toFixed(1)}" y1="${my.toFixed(1)}" x2="${sx.toFixed(1)}" y2="${sy.toFixed(1)}" stroke="${outline}" stroke-width="11" stroke-linecap="round"/>
+                    <line x1="${mx.toFixed(1)}" y1="${my.toFixed(1)}" x2="${sx.toFixed(1)}" y2="${sy.toFixed(1)}" stroke="#E06A4E" stroke-width="9" stroke-linecap="round"/>
+
+                    <!-- Front Leg (Crisp White/Light-Grey Leggings + Red/Coral Sneaker) -->
+                    <g>
+                        <line x1="${px.toFixed(1)}" y1="${py.toFixed(1)}" x2="${kx1.toFixed(1)}" y2="${ky1.toFixed(1)}" stroke="${outline}" stroke-width="9.4" stroke-linecap="round"/>
+                        <line x1="${px.toFixed(1)}" y1="${py.toFixed(1)}" x2="${kx1.toFixed(1)}" y2="${ky1.toFixed(1)}" stroke="#EEF2F6" stroke-width="7.4" stroke-linecap="round"/>
+                        <line x1="${kx1.toFixed(1)}" y1="${ky1.toFixed(1)}" x2="${ax1.toFixed(1)}" y2="${ay1.toFixed(1)}" stroke="${outline}" stroke-width="7.8" stroke-linecap="round"/>
+                        <line x1="${kx1.toFixed(1)}" y1="${ky1.toFixed(1)}" x2="${ax1.toFixed(1)}" y2="${ay1.toFixed(1)}" stroke="#EEF2F6" stroke-width="5.8" stroke-linecap="round"/>
+                        <line x1="${ax1.toFixed(1)}" y1="${ay1.toFixed(1)}" x2="${tx1.toFixed(1)}" y2="${ty1.toFixed(1)}" stroke="${outline}" stroke-width="6" stroke-linecap="round"/>
+                        <line x1="${ax1.toFixed(1)}" y1="${ay1.toFixed(1)}" x2="${tx1.toFixed(1)}" y2="${ty1.toFixed(1)}" stroke="#E06A4E" stroke-width="4" stroke-linecap="round"/>
+                    </g>
+
+                    <!-- Foreground Arm (Skin Tone Contoured) -->
+                    <g>
+                        <line x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="${outline}" stroke-width="6.4" stroke-linecap="round"/>
+                        <line x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="#F2D2B6" stroke-width="4.6" stroke-linecap="round"/>
+                        <line x1="${ex.toFixed(1)}" y1="${ey.toFixed(1)}" x2="${hnx.toFixed(1)}" y2="${hny.toFixed(1)}" stroke="${outline}" stroke-width="5.6" stroke-linecap="round"/>
+                        <line x1="${ex.toFixed(1)}" y1="${ey.toFixed(1)}" x2="${hnx.toFixed(1)}" y2="${hny.toFixed(1)}" stroke="#F2D2B6" stroke-width="3.8" stroke-linecap="round"/>
+                    </g>
+
+                    ${propFront}
+                </g>
+            `;
+        }
+
+        function renderTwoPanelDiagramSVG(poseKey) {
+            const pair = POSE_LIBRARY[poseKey] || POSE_LIBRARY.supine_ball_bridge;
+            return `
+                <svg viewBox="0 0 330 112" style="width:100%; height:100%;" aria-label="Position A to Position B Illustration">
+                    <!-- Subtle Center Divider -->
+                    <line x1="165" y1="14" x2="165" y2="98" stroke="#EAE4DA" stroke-width="1" stroke-dasharray="3 3"/>
+                    ${renderSinglePanelFigure(pair.A, 'A', 4)}
+                    ${renderSinglePanelFigure(pair.B, 'B', 168)}
+                </svg>
+            `;
+        }
+
+        /* =========================================================
+           4. APPLICATION STATE & STORAGE (INCLUDING CUSTOM PHOTOS)
+           ========================================================= */
+        const state = {
+            equipFilter: 'all',
+            focusFilter: 'all',
+            search: '',
+            routine: [],        // [{ uid, id, dur }]
+            savedFlows: [],     // [{ id, en, zh, items }]
+            historyLogs: [],    // [{ id, date, name, count, mins }]
+            customPhotos: {},   // { [exerciseId]: dataUrl }
+            activeDetailId: null,
+            smartDur: 30,
+            smartFocus: 'balanced',
+            smartEquips: ['mat', 'roller', 'ball', 'band', 'dumbbell', 'block']
+        };
+
+        const player = {
+            index: 0,
+            remaining: 60,
+            paused: false,
+            intervalId: null
+        };
+
+        function loadStorage() {
+            try {
+                const cur = localStorage.getItem('psf_routine_v4');
+                if (cur) state.routine = JSON.parse(cur);
+                else applyPreset('preset-ball-glutes', true);
+
+                const saved = localStorage.getItem('psf_saved_v4');
+                if (saved) state.savedFlows = JSON.parse(saved);
+
+                const logs = localStorage.getItem('psf_logs_v4');
+                if (logs) state.historyLogs = JSON.parse(logs);
+
+                const photos = localStorage.getItem('psf_photos_v4');
+                if (photos) state.customPhotos = JSON.parse(photos);
+            } catch (e) {
+                console.warn('Storage read error', e);
+            }
+        }
+
+        function saveRoutineToStorage() {
+            try { localStorage.setItem('psf_routine_v4', JSON.stringify(state.routine)); } catch (e) {}
+        }
+
+        function saveFlowsToStorage() {
+            try { localStorage.setItem('psf_saved_v4', JSON.stringify(state.savedFlows)); } catch (e) {}
+        }
+
+        function saveLogsToStorage() {
+            try { localStorage.setItem('psf_logs_v4', JSON.stringify(state.historyLogs)); } catch (e) {}
+        }
+
+        function savePhotosToStorage() {
+            try { localStorage.setItem('psf_photos_v4', JSON.stringify(state.customPhotos)); } catch (e) {
+                showToast('Storage full: please use smaller photo');
+            }
+        }
+
+        function getExerciseVisualHTML(ex) {
+            if (state.customPhotos[ex.id]) {
+                return `<img src="${state.customPhotos[ex.id]}" alt="${ex.en}">`;
+            }
+            return renderTwoPanelDiagramSVG(ex.pose);
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.add('show');
+            clearTimeout(el._timer);
+            el._timer = setTimeout(() => el.classList.remove('show'), 2300);
+        }
+
+        /* =========================================================
+           5. RENDER UI SECTIONS
+           ========================================================= */
+        function renderFilters() {
+            const eqRow = document.getElementById('equip-pills');
+            eqRow.innerHTML = EQUIPMENT_OPTIONS.map(opt => `
+                <button type="button" class="filter-pill ${state.equipFilter === opt.id ? 'active' : ''}"
+                    data-equip="${opt.id}">${opt.label}</button>
+            `).join('');
+
+            const focusRow = document.getElementById('focus-pills');
+            focusRow.innerHTML = FOCUS_OPTIONS.map(opt => `
+                <button type="button" class="filter-pill focus-pill ${state.focusFilter === opt.id ? 'active' : ''}"
+                    data-focus="${opt.id}">${opt.label}</button>
+            `).join('');
+
+            const hasFilter = state.equipFilter !== 'all' || state.focusFilter !== 'all' || state.search !== '';
+            document.getElementById('btn-reset-filters').style.display = hasFilter ? 'inline' : 'none';
+        }
+
+        function renderPresetStrip() {
+            const wrap = document.getElementById('preset-scroll');
+            wrap.innerHTML = PRESETS.map(p => `
+                <button type="button" class="preset-btn" data-preset="${p.id}">${p.en}</button>
+            `).join('');
+        }
+
+        function renderExerciseGrid() {
+            const grid = document.getElementById('exercise-grid');
+            const q = state.search.toLowerCase();
+            const list = EXERCISES.filter(ex => {
+                const okEq = state.equipFilter === 'all' || ex.equip === state.equipFilter;
+                const okFocus = state.focusFilter === 'all' || ex.focus === state.focusFilter;
+                const okQ = !q || ex.en.toLowerCase().includes(q) || ex.zh.toLowerCase().includes(q) || ex.equipLabel.toLowerCase().includes(q);
+                return okEq && okFocus && okQ;
+            });
+
+            document.getElementById('exercise-count').textContent = `${list.length} Exercises`;
+
+            if (list.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-box" style="grid-column: 1 / -1;">
+                        <p style="font-weight:800; margin-bottom:6px;">No matching exercises found</p>
+                        <button type="button" class="btn-pill-sm" id="btn-empty-reset">Show All 42 Exercises</button>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = list.map(ex => {
+                const count = state.routine.filter(r => r.id === ex.id).length;
+                const hasCustom = Boolean(state.customPhotos[ex.id]);
+                return `
+                    <article class="ex-card">
+                        <div>
+                            <div class="ex-stage" data-inspect="${ex.id}">
+                                <div class="ex-stage-top">
+                                    <div class="tag-group">
+                                        <span class="tag-prop">${ex.equipLabel}</span>
+                                        <span class="tag-focus">${ex.focusLabel.split(' ')[0]}</span>
+                                    </div>
+                                    <span class="tag-inspect">${hasCustom ? '📷 Custom Photo' : 'A → B Guide'}</span>
+                                </div>
+                                <div class="diagram-box">
+                                    ${getExerciseVisualHTML(ex)}
+                                </div>
+                            </div>
+
+                            <div class="ex-content">
+                                <div class="ex-header-row">
+                                    <div>
+                                        <h3 class="title-en">${ex.en}</h3>
+                                        <div class="title-zh">${ex.zh}</div>
+                                    </div>
+                                    <span class="dur-chip">${ex.dur}s · ${ex.reps.split(' ')[0]}</span>
+                                </div>
+
+                                <div class="breath-box">
+                                    <strong>Breathing 呼吸:</strong> ${ex.breathEn}
+                                    <span class="breath-zh">${ex.breathZh}</span>
+                                </div>
+
+                                <div class="cue-preview">
+                                    <strong>Form:</strong> ${ex.steps[0].en}<br>
+                                    <span style="color:#787D7A;">${ex.steps[0].zh}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="ex-actions">
+                            <button type="button" class="btn-detail" data-inspect="${ex.id}">👁️ Bilingual Guide</button>
+                            <button type="button" class="btn-add ${count > 0 ? 'added' : ''}" data-add="${ex.id}">
+                                ${count > 0 ? `✓ Added (${count})` : '+ Add Move'}
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function renderRoutinePanel() {
+            const container = document.getElementById('routine-items');
+            const totalMoves = state.routine.length;
+            const totalSec = state.routine.reduce((acc, item) => acc + item.dur + 10, 0);
+            const mins = totalMoves === 0 ? 0 : Math.max(1, Math.round(totalSec / 60));
+
+            document.getElementById('routine-count').textContent = totalMoves;
+            document.getElementById('routine-mins').textContent = mins;
+            document.getElementById('mobile-count').textContent = totalMoves;
+            document.getElementById('mobile-mins').textContent = mins;
+
+            document.getElementById('btn-start-workout').disabled = totalMoves === 0;
+            document.getElementById('btn-mobile-start').disabled = totalMoves === 0;
+
+            // Update Today's Gym Equipment Checklist
+            const props = [...new Set(state.routine.map(item => {
+                const ex = EXERCISES.find(e => e.id === item.id);
+                return ex && ex.equip !== 'mat' ? ex.equipLabel : null;
+            }).filter(Boolean))];
+
+            document.getElementById('prop-checklist-tags').innerHTML =
+                `<span class="prop-badge mat">Yoga Mat 瑜伽墊</span>` +
+                props.map(p => `<span class="prop-badge">+ ${p}</span>`).join('');
+
+            if (totalMoves === 0) {
+                container.innerHTML = `
+                    <div class="empty-box">
+                        <div style="font-weight:800; margin-bottom:4px;">Your routine is empty</div>
+                        <div>Add moves from the library or tap <strong>✨ Smart Routine</strong> above.</div>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = state.routine.map((item, idx) => {
+                const ex = EXERCISES.find(e => e.id === item.id);
+                if (!ex) return '';
+                return `
+                    <div class="r-card">
+                        <div class="r-card-top">
+                            <div class="r-card-left" data-inspect="${ex.id}">
+                                <span class="r-index">${idx + 1}</span>
+                                <div style="min-width:0;">
+                                    <div class="r-title-en">${ex.en}</div>
+                                    <div class="r-title-zh">${ex.zh} · ${ex.equipLabel.split(' ')[0]}</div>
+                                </div>
+                            </div>
+                            <div class="r-btns">
+                                <button type="button" class="mini-btn" data-up="${idx}" ${idx === 0 ? 'disabled style="opacity:0.35"' : ''}>↑</button>
+                                <button type="button" class="mini-btn" data-down="${idx}" ${idx === totalMoves - 1 ? 'disabled style="opacity:0.35"' : ''}>↓</button>
+                                <button type="button" class="mini-btn remove" data-del="${item.uid}">✕</button>
+                            </div>
+                        </div>
+                        <div class="r-dur-bar">
+                            <span>Set Duration:</span>
+                            <div class="dur-options">
+                                ${[30, 45, 60, 90].map(sec => `
+                                    <button type="button" class="dur-btn ${item.dur === sec ? 'active' : ''}"
+                                        data-uid="${item.uid}" data-setdur="${sec}">${sec}s</button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        /* =========================================================
+           6. MODAL OPEN / CLOSE CONTROLLERS (100% RELIABLE)
+           ========================================================= */
+        function openModal(modalId) {
+            const el = document.getElementById(modalId);
+            if (el) el.classList.add('open');
+        }
+
+        function closeModal(modalId) {
+            const el = document.getElementById(modalId);
+            if (el) el.classList.remove('open');
+            if (modalId === 'detail-modal') state.activeDetailId = null;
+        }
+
+        function closeAllModals() {
+            document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+            state.activeDetailId = null;
+        }
+
+        function openDetailModal(exId) {
+            const ex = EXERCISES.find(e => e.id === exId);
+            if (!ex) return;
+
+            state.activeDetailId = ex.id;
+
+            document.getElementById('dm-en').textContent = ex.en;
+            document.getElementById('dm-zh').textContent = ex.zh;
+            document.getElementById('dm-prop').textContent = ex.equipLabel;
+            document.getElementById('dm-focus').textContent = ex.focusLabel;
+            document.getElementById('dm-muscles-en').textContent = ex.musclesEn;
+            document.getElementById('dm-muscles-zh').textContent = ex.musclesZh;
+            document.getElementById('dm-breath-en').textContent = ex.breathEn;
+            document.getElementById('dm-breath-zh').textContent = ex.breathZh;
+            document.getElementById('dm-mistakes-en').textContent = ex.mistakesEn;
+            document.getElementById('dm-mistakes-zh').textContent = ex.mistakesZh;
+            document.getElementById('dm-rep-info').textContent = `Recommended: ${ex.dur}s / ${ex.reps}`;
+
+            document.getElementById('dm-diagram-holder').innerHTML = getExerciseVisualHTML(ex);
+            document.getElementById('dm-reset-photo-btn').style.display = state.customPhotos[ex.id] ? 'inline-flex' : 'none';
+
+            document.getElementById('dm-steps').innerHTML = ex.steps.map(s => `
+                <li>
+                    <div>${s.en}</div>
+                    <span class="step-zh">${s.zh}</span>
+                </li>
+            `).join('');
+
+            openModal('detail-modal');
+        }
+
+        /* =========================================================
+           7. SMART ROUTINE, PRESETS & WORKOUT LOGGING
+           ========================================================= */
+        function renderSmartEquipRow() {
+            const row = document.getElementById('smart-equip-row');
+            const props = EQUIPMENT_OPTIONS.filter(o => o.id !== 'all');
+            row.innerHTML = props.map(p => {
+                const active = state.smartEquips.includes(p.id);
+                return `<button type="button" class="filter-pill ${active ? 'active' : ''}" data-smart-eq="${p.id}">
+                    ${active ? '✓ ' : '+ '}${p.label}
+                </button>`;
+            }).join('');
+        }
+
+        function generateSmartRoutine() {
+            const pool = EXERCISES.filter(e => state.smartEquips.includes(e.equip));
+            const src = pool.length > 0 ? pool : EXERCISES;
+            const shuffle = arr => [...arr].sort(() => Math.random() - 0.5);
+
+            const warmups = shuffle(src.filter(e => e.focus === 'warmup'));
+            const cooldowns = shuffle(src.filter(e => e.focus === 'cooldown'));
+            let mains = src.filter(e => e.focus !== 'warmup' && e.focus !== 'cooldown');
+
+            if (state.smartFocus === 'reformer') {
+                const ref = mains.filter(e => e.en.includes('Reformer') || ['roller', 'band', 'dumbbell'].includes(e.equip));
+                mains = shuffle(ref.length >= 4 ? ref : mains);
+            } else if (state.smartFocus === 'core_glutes') {
+                const cg = mains.filter(e => e.focus === 'core' || e.focus === 'glutes');
+                mains = shuffle(cg.length >= 4 ? cg : mains);
+            } else if (state.smartFocus === 'back_upper') {
+                const bu = mains.filter(e => e.focus === 'back' || e.focus === 'upper');
+                mains = shuffle(bu.length >= 4 ? bu : mains);
+            } else {
+                mains = shuffle(mains);
+            }
+
+            const count = state.smartDur === 15 ? 4 : (state.smartDur === 30 ? 7 : 10);
+            const selected = [
+                ...warmups.slice(0, 1),
+                ...mains.slice(0, count),
+                ...cooldowns.slice(0, 1)
+            ];
+
+            state.routine = selected.map((ex, i) => ({
+                uid: `u-${Date.now()}-${i}`,
+                id: ex.id,
+                dur: ex.dur
+            }));
+
+            saveRoutineToStorage();
+            renderRoutinePanel();
+            renderExerciseGrid();
+            closeModal('smart-modal');
+            showToast(`✨ Generated ${state.smartDur}-min Pilates Routine!`);
+        }
+
+        function applyPreset(presetId, silent = false) {
+            const preset = PRESETS.find(p => p.id === presetId);
+            if (!preset) return;
+            state.routine = preset.items.map((it, i) => ({
+                uid: `u-${Date.now()}-${i}`,
+                id: it.id,
+                dur: it.dur
+            }));
+            saveRoutineToStorage();
+            renderRoutinePanel();
+            renderExerciseGrid();
+            if (!silent) showToast(`Loaded: ${preset.en}`);
+        }
+
+        function renderSavedModal() {
+            const body = document.getElementById('saved-list-body');
+            const combined = [
+                ...PRESETS.map(p => ({ ...p, isPreset: true })),
+                ...state.savedFlows.map(s => ({ ...s, isPreset: false }))
+            ];
+
+            body.innerHTML = combined.map(item => `
+                <div class="info-card" style="display:flex; flex-direction:column; gap:8px;">
+                    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+                        <div>
+                            <span class="${item.isPreset ? 'tag-prop' : 'tag-focus'}">${item.isPreset ? 'Studio Preset' : 'My Saved Flow'}</span>
+                            <div style="font-size:0.96rem; font-weight:800; margin-top:4px;">${item.en}</div>
+                            <div style="font-size:0.78rem; color:var(--ink-muted);">${item.zh || `${item.items.length} Exercises`}</div>
+                        </div>
+                        ${!item.isPreset ? `<button type="button" class="mini-btn remove" data-del-saved="${item.id}">✕</button>` : ''}
+                    </div>
+                    <div style="display:flex; justify-content:flex-end;">
+                        <button type="button" class="btn-add" style="flex:0 0 auto; padding:7px 14px;"
+                            data-load-flow="${item.id}" data-is-preset="${item.isPreset}">Load Flow</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderHistoryModal() {
+            const body = document.getElementById('history-list-body');
+            if (state.historyLogs.length === 0) {
+                body.innerHTML = `
+                    <div class="empty-box">
+                        <div style="font-weight:800; margin-bottom:4px;">No workouts logged yet</div>
+                        <div>Finish a session in <strong>Start Workout</strong> to record your Pilates progress automatically!</div>
+                    </div>
+                `;
+                return;
+            }
+
+            body.innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span style="font-size:0.8rem; font-weight:700; color:var(--sage-dark);">Total Sessions: ${state.historyLogs.length}</span>
+                    <button type="button" class="btn-text-danger" id="btn-clear-logs">Clear Logs</button>
+                </div>
+            ` + state.historyLogs.map(log => `
+                <div class="info-card">
+                    <div style="font-size:0.72rem; font-weight:700; color:var(--sage-dark);">${log.date}</div>
+                    <div style="font-size:0.95rem; font-weight:800; margin-top:2px;">${log.name}</div>
+                    <div style="font-size:0.78rem; color:var(--ink-muted); margin-top:2px;">${log.count} Moves · ${log.mins} mins completed</div>
+                </div>
+            `).join('');
+        }
+
+        /* =========================================================
+           8. FULLSCREEN WORKOUT PLAYER & WEB AUDIO CHIME
+           ========================================================= */
+        function playChime() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(528, ctx.currentTime);
+                gain.gain.setValueAtTime(0.08, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.75);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.8);
+            } catch (e) {}
+        }
+
+        function startWorkoutPlayer() {
+            if (state.routine.length === 0) return;
+            player.index = 0;
+            player.paused = false;
+            document.getElementById('workout-player').classList.add('open');
+            loadPlayerIndex(0);
+            playChime();
+
+            clearInterval(player.intervalId);
+            player.intervalId = setInterval(() => {
+                if (player.paused) return;
+                if (player.remaining > 0) {
+                    player.remaining--;
+                    updateTimerDisplay();
+                } else {
+                    advancePlayer();
+                }
+            }, 1000);
+        }
+
+        function loadPlayerIndex(idx) {
+            const item = state.routine[idx];
+            if (!item) return;
+            const ex = EXERCISES.find(e => e.id === item.id);
+            if (!ex) return;
+
+            player.index = idx;
+            player.remaining = item.dur;
+
+            const total = state.routine.length;
+            document.getElementById('pl-step').textContent = `${idx + 1} / ${total}`;
+            document.getElementById('pl-prop').textContent = ex.equipLabel;
+            document.getElementById('pl-progress').style.width = `${((idx + 1) / total) * 100}%`;
+            document.getElementById('pl-diagram-holder').innerHTML = getExerciseVisualHTML(ex);
+            document.getElementById('pl-en').textContent = ex.en;
+            document.getElementById('pl-zh').textContent = ex.zh;
+            document.getElementById('pl-breath-en').textContent = ex.breathEn;
+            document.getElementById('pl-breath-zh').textContent = ex.breathZh;
+            document.getElementById('pl-cue-en').textContent = `${ex.steps[0].en} ${ex.steps[1].en}`;
+            document.getElementById('pl-cue-zh').textContent = `${ex.steps[0].zh} ${ex.steps[1].zh}`;
+            document.getElementById('pl-pause-btn').textContent = '⏸ Pause';
+
+            const nextItem = state.routine[idx + 1];
+            const nextEx = nextItem ? EXERCISES.find(e => e.id === nextItem.id) : null;
+            document.getElementById('pl-next-label').textContent = nextEx ? `${nextEx.en} (${nextEx.zh})` : 'Final Move — Complete Session!';
+
+            updateTimerDisplay();
+        }
+
+        function updateTimerDisplay() {
+            const m = String(Math.floor(player.remaining / 60)).padStart(2, '0');
+            const s = String(player.remaining % 60).padStart(2, '0');
+            document.getElementById('pl-timer').textContent = `${m}:${s}`;
+        }
+
+        function advancePlayer() {
+            if (player.index + 1 < state.routine.length) {
+                playChime();
+                player.paused = false;
+                loadPlayerIndex(player.index + 1);
+            } else {
+                const totalSec = state.routine.reduce((acc, it) => acc + it.dur, 0);
+                const mins = Math.max(1, Math.round(totalSec / 60));
+                const nowStr = new Date().toLocaleString('zh-HK', { hour12: false });
+                state.historyLogs.unshift({
+                    id: `log-${Date.now()}`,
+                    date: nowStr,
+                    name: `Gym Pilates Session (${state.routine.length} Moves)`,
+                    count: state.routine.length,
+                    mins
+                });
+                saveLogsToStorage();
+                playChime();
+                exitWorkoutPlayer();
+                showToast('🎉 Workout Completed & Saved to Log!');
+            }
+        }
+
+        function exitWorkoutPlayer() {
+            clearInterval(player.intervalId);
+            document.getElementById('workout-player').classList.remove('open');
+        }
+
+        /* =========================================================
+           9. CUSTOM PHOTO RESIZE & UPLOAD HANDLER
+           ========================================================= */
+        function handleCustomPhotoUpload(file) {
+            if (!file || !state.activeDetailId) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                const img = new Image();
+                img.onload = () => {
+                    // Resize to max 720px width so localStorage stays lightweight & fast
+                    const maxW = 720;
+                    const scale = Math.min(1, maxW / img.width);
+                    const canvas = document.createElement('canvas');
+                    canvas.width = Math.round(img.width * scale);
+                    canvas.height = Math.round(img.height * scale);
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+                    const dataUrl = canvas.toDataURL('image/webp', 0.84);
+                    state.customPhotos[state.activeDetailId] = dataUrl;
+                    savePhotosToStorage();
+
+                    document.getElementById('dm-diagram-holder').innerHTML = `<img src="${dataUrl}" alt="Custom Reference">`;
+                    document.getElementById('dm-reset-photo-btn').style.display = 'inline-flex';
+                    renderExerciseGrid();
+                    showToast('📷 Reference photo saved!');
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        /* =========================================================
+           10. DIRECT & DELEGATED EVENT LISTENERS
+           ========================================================= */
+        function bindAllEvents() {
+            // 1. Direct Bulletproof Close Listeners on all '✕' buttons & backdrops
+            document.querySelectorAll('[data-close]').forEach(el => {
+                el.addEventListener('click', (e) => {
+                    const targetModalId = el.getAttribute('data-close');
+                    if (el.classList.contains('modal-backdrop')) {
+                        if (e.target === el) closeModal(targetModalId);
+                    } else {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        closeModal(targetModalId);
+                    }
+                });
+            });
+
+            document.getElementById('close-player-btn').addEventListener('click', (e) => {
+                e.preventDefault();
+                exitWorkoutPlayer();
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeAllModals();
+                    exitWorkoutPlayer();
+                }
+            });
+
+            // Header Modal Triggers
+            document.getElementById('btn-open-smart').addEventListener('click', () => openModal('smart-modal'));
+            document.getElementById('btn-open-saved').addEventListener('click', () => {
+                renderSavedModal();
+                openModal('saved-modal');
+            });
+            document.getElementById('btn-open-history').addEventListener('click', () => {
+                renderHistoryModal();
+                openModal('history-modal');
+            });
+
+            // Search & Filter Reset
+            document.getElementById('search-input').addEventListener('input', (e) => {
+                state.search = e.target.value.trim();
+                renderFilters();
+                renderExerciseGrid();
+            });
+
+            document.getElementById('btn-reset-filters').addEventListener('click', () => {
+                state.equipFilter = 'all';
+                state.focusFilter = 'all';
+                state.search = '';
+                document.getElementById('search-input').value = '';
+                renderFilters();
+                renderExerciseGrid();
+            });
+
+            // Routine Panel Controls
+            document.getElementById('btn-clear-routine').addEventListener('click', () => {
+                state.routine = [];
+                saveRoutineToStorage();
+                renderRoutinePanel();
+                renderExerciseGrid();
+                showToast('Routine cleared');
+            });
+
+            document.getElementById('btn-save-routine').addEventListener('click', () => {
+                if (state.routine.length === 0) {
+                    showToast('Add at least one move first');
+                } else {
+                    document.getElementById('save-name-input').value = '';
+                    openModal('save-modal');
+                }
+            });
+
+            document.getElementById('btn-confirm-save').addEventListener('click', () => {
+                const raw = document.getElementById('save-name-input').value.trim();
+                const enName = raw || `Custom Gym Flow (${state.routine.length} Moves)`;
+                state.savedFlows.unshift({
+                    id: `custom-${Date.now()}`,
+                    en: enName,
+                    zh: `自訂組合 · ${state.routine.length} 個動作`,
+                    items: state.routine.map(({ id, dur }) => ({ id, dur }))
+                });
+                saveFlowsToStorage();
+                closeModal('save-modal');
+                showToast(`💾 Saved "${enName}"`);
+            });
+
+            document.getElementById('btn-start-workout').addEventListener('click', startWorkoutPlayer);
+            document.getElementById('btn-mobile-start').addEventListener('click', startWorkoutPlayer);
+            document.getElementById('btn-mobile-scroll').addEventListener('click', () => {
+                document.getElementById('routine-panel').scrollIntoView({ behavior: 'smooth' });
+            });
+
+            // Custom Photo Upload & Reset inside Detail Modal
+            document.getElementById('dm-photo-input').addEventListener('change', (e) => {
+                if (e.target.files && e.target.files[0]) {
+                    handleCustomPhotoUpload(e.target.files[0]);
+                    e.target.value = '';
+                }
+            });
+
+            document.getElementById('dm-reset-photo-btn').addEventListener('click', () => {
+                if (!state.activeDetailId) return;
+                delete state.customPhotos[state.activeDetailId];
+                savePhotosToStorage();
+                const ex = EXERCISES.find(e => e.id === state.activeDetailId);
+                if (ex) {
+                    document.getElementById('dm-diagram-holder').innerHTML = renderTwoPanelDiagramSVG(ex.pose);
+                }
+                document.getElementById('dm-reset-photo-btn').style.display = 'none';
+                renderExerciseGrid();
+                showToast('↺ Restored A→B illustration');
+            });
+
+            document.getElementById('dm-add-btn').addEventListener('click', () => {
+                if (!state.activeDetailId) return;
+                const ex = EXERCISES.find(e => e.id === state.activeDetailId);
+                if (ex) {
+                    state.routine.push({ uid: `u-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, id: ex.id, dur: ex.dur });
+                    saveRoutineToStorage();
+                    renderRoutinePanel();
+                    renderExerciseGrid();
+                    closeModal('detail-modal');
+                    showToast(`Added: ${ex.en}`);
+                }
+            });
+
+            // Smart Generator
+            document.getElementById('btn-generate-smart').addEventListener('click', generateSmartRoutine);
+
+            // Player Controls
+            document.getElementById('pl-pause-btn').addEventListener('click', (e) => {
+                player.paused = !player.paused;
+                e.currentTarget.textContent = player.paused ? '▶ Resume' : '⏸ Pause';
+            });
+            document.getElementById('pl-prev-btn').addEventListener('click', () => {
+                if (player.index > 0) {
+                    player.paused = false;
+                    loadPlayerIndex(player.index - 1);
+                }
+            });
+            document.getElementById('pl-next-btn').addEventListener('click', advancePlayer);
+
+            // JSON Backup Export & Import (includes Custom Photos!)
+            document.getElementById('btn-export-json').addEventListener('click', () => {
+                const payload = {
+                    exportedAt: new Date().toISOString(),
+                    currentRoutine: state.routine,
+                    savedFlows: state.savedFlows,
+                    historyLogs: state.historyLogs,
+                    customPhotos: state.customPhotos
+                };
+                const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `pilates-studio-backup-${new Date().toISOString().slice(0, 10)}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast('⬇ Backup JSON downloaded');
+            });
+
+            document.getElementById('import-json-input').addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    try {
+                        const data = JSON.parse(ev.target.result);
+                        if (Array.isArray(data.currentRoutine)) state.routine = data.currentRoutine;
+                        if (Array.isArray(data.savedFlows)) state.savedFlows = data.savedFlows;
+                        if (Array.isArray(data.historyLogs)) state.historyLogs = data.historyLogs;
+                        if (data.customPhotos && typeof data.customPhotos === 'object') state.customPhotos = data.customPhotos;
+                        saveRoutineToStorage();
+                        saveFlowsToStorage();
+                        saveLogsToStorage();
+                        savePhotosToStorage();
+                        renderRoutinePanel();
+                        renderExerciseGrid();
+                        renderSavedModal();
+                        showToast('⬆ Backup & custom photos restored!');
+                    } catch (err) {
+                        showToast('Invalid JSON backup file');
+                    }
+                };
+                reader.readAsText(file);
+            });
+
+            // Delegated Click Handler for Cards & Lists
+            document.addEventListener('click', (e) => {
+                const eqBtn = e.target.closest('[data-equip]');
+                if (eqBtn) {
+                    state.equipFilter = eqBtn.dataset.equip;
+                    renderFilters();
+                    renderExerciseGrid();
+                    return;
+                }
+
+                const focusBtn = e.target.closest('[data-focus]');
+                if (focusBtn) {
+                    state.focusFilter = focusBtn.dataset.focus;
+                    renderFilters();
+                    renderExerciseGrid();
+                    return;
+                }
+
+                if (e.target.closest('#btn-empty-reset')) {
+                    state.equipFilter = 'all';
+                    state.focusFilter = 'all';
+                    state.search = '';
+                    document.getElementById('search-input').value = '';
+                    renderFilters();
+                    renderExerciseGrid();
+                    return;
+                }
+
+                const inspectTarget = e.target.closest('[data-inspect]');
+                if (inspectTarget) {
+                    openDetailModal(inspectTarget.dataset.inspect);
+                    return;
+                }
+
+                const addBtn = e.target.closest('[data-add]');
+                if (addBtn) {
+                    const ex = EXERCISES.find(item => item.id === addBtn.dataset.add);
+                    if (ex) {
+                        state.routine.push({
+                            uid: `u-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                            id: ex.id,
+                            dur: ex.dur
+                        });
+                        saveRoutineToStorage();
+                        renderRoutinePanel();
+                        renderExerciseGrid();
+                        showToast(`Added: ${ex.en}`);
+                    }
+                    return;
+                }
+
+                const presetBtn = e.target.closest('[data-preset]');
+                if (presetBtn) {
+                    applyPreset(presetBtn.dataset.preset);
+                    return;
+                }
+
+                const upBtn = e.target.closest('[data-up]');
+                if (upBtn) {
+                    const idx = parseInt(upBtn.dataset.up, 10);
+                    if (idx > 0) {
+                        [state.routine[idx - 1], state.routine[idx]] = [state.routine[idx], state.routine[idx - 1]];
+                        saveRoutineToStorage();
+                        renderRoutinePanel();
+                    }
+                    return;
+                }
+
+                const downBtn = e.target.closest('[data-down]');
+                if (downBtn) {
+                    const idx = parseInt(downBtn.dataset.down, 10);
+                    if (idx < state.routine.length - 1) {
+                        [state.routine[idx], state.routine[idx + 1]] = [state.routine[idx + 1], state.routine[idx]];
+                        saveRoutineToStorage();
+                        renderRoutinePanel();
+                    }
+                    return;
+                }
+
+                const delBtn = e.target.closest('[data-del]');
+                if (delBtn) {
+                    state.routine = state.routine.filter(r => r.uid !== delBtn.dataset.del);
+                    saveRoutineToStorage();
+                    renderRoutinePanel();
+                    renderExerciseGrid();
+                    return;
+                }
+
+                const durBtn = e.target.closest('[data-setdur]');
+                if (durBtn) {
+                    const found = state.routine.find(r => r.uid === durBtn.dataset.uid);
+                    if (found) {
+                        found.dur = parseInt(durBtn.dataset.setdur, 10);
+                        saveRoutineToStorage();
+                        renderRoutinePanel();
+                    }
+                    return;
+                }
+
+                const sDur = e.target.closest('[data-smart-dur]');
+                if (sDur) {
+                    state.smartDur = parseInt(sDur.dataset.smartDur, 10);
+                    document.querySelectorAll('[data-smart-dur]').forEach(b => b.classList.toggle('active', b === sDur));
+                    return;
+                }
+
+                const sFocus = e.target.closest('[data-smart-focus]');
+                if (sFocus) {
+                    state.smartFocus = sFocus.dataset.smartFocus;
+                    document.querySelectorAll('[data-smart-focus]').forEach(b => b.classList.toggle('active', b === sFocus));
+                    return;
+                }
+
+                const sEq = e.target.closest('[data-smart-eq]');
+                if (sEq) {
+                    const id = sEq.dataset.smartEq;
+                    if (state.smartEquips.includes(id)) {
+                        if (state.smartEquips.length > 1) state.smartEquips = state.smartEquips.filter(x => x !== id);
+                        else showToast('Keep at least 1 prop selected');
+                    } else {
+                        state.smartEquips.push(id);
+                    }
+                    renderSmartEquipRow();
+                    return;
+                }
+
+                const loadFlowBtn = e.target.closest('[data-load-flow]');
+                if (loadFlowBtn) {
+                    const id = loadFlowBtn.dataset.loadFlow;
+                    const isPreset = loadFlowBtn.dataset.isPreset === 'true';
+                    if (isPreset) {
+                        applyPreset(id);
+                    } else {
+                        const found = state.savedFlows.find(s => s.id === id);
+                        if (found) {
+                            state.routine = found.items.map((it, idx) => ({ uid: `u-${Date.now()}-${idx}`, id: it.id, dur: it.dur }));
+                            saveRoutineToStorage();
+                            renderRoutinePanel();
+                            renderExerciseGrid();
+                            showToast(`Loaded: ${found.en}`);
+                        }
+                    }
+                    closeModal('saved-modal');
+                    return;
+                }
+
+                const delSavedBtn = e.target.closest('[data-del-saved]');
+                if (delSavedBtn) {
+                    state.savedFlows = state.savedFlows.filter(s => s.id !== delSavedBtn.dataset.delSaved);
+                    saveFlowsToStorage();
+                    renderSavedModal();
+                    showToast('Deleted saved flow');
+                    return;
+                }
+
+                if (e.target.closest('#btn-clear-logs')) {
+                    state.historyLogs = [];
+                    saveLogsToStorage();
+                    renderHistoryModal();
+                    showToast('Workout history cleared');
+                }
+            });
+        }
+
+        /* =========================================================
+           11. INITIALIZE APPLICATION
+           ========================================================= */
+        function init() {
+            loadStorage();
+            renderFilters();
+            renderPresetStrip();
+            renderSmartEquipRow();
+            renderExerciseGrid();
+            renderRoutinePanel();
+            bindAllEvents();
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+        } else {
+            init();
+        }
+    </script>
+</body>
+</html>
